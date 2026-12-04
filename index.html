@@ -557,12 +557,12 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
       <section class="como" aria-label="Cómo se pide">
         <h2>Cómo se pide</h2>
         <ol><li>Elegí el día</li><li>Armá tu pedido</li><li>Confirmá y listo</li></ol>
-        <p>Pedido mínimo: 2 docenas. Pagás por transferencia o en efectivo.</p>
+        <p>Pedido mínimo: 1 docena. Entregamos todos los días. Pagás por transferencia o en efectivo.</p>
       </section>
 
       <section class="paso">
         <h2><span class="num">1</span>¿Para cuándo?</h2>
-        <div class="vivo-cab"><span><i class="punto"></i>Lugares en vivo</span><span id="reloj"></span></div>
+        <div class="vivo-cab"><span><i class="punto"></i>Todos los días</span><span id="reloj"></span></div>
         <div class="dias-fila" id="dias"></div>
       </section>
 
@@ -571,7 +571,7 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
         <div class="pegado">
           <div class="caja" id="caja">
             <div class="caja-cab"><b id="caja-titulo">Tu pedido</b><span id="caja-total"></span></div>
-            <div class="caja-barra"><i id="caja-avance"></i><span id="marca24" class="fin" style="left:100%">Mínimo: 2 docenas (24)</span></div>
+            <div class="caja-barra"><i id="caja-avance"></i><span id="marca24" class="fin" style="left:100%">Mínimo: 1 docena (12)</span></div>
             <div class="caja-msj" id="caja-msj"></div>
             <div class="elegidos" id="huecos"></div>
             <div class="caja-lista" id="caja-lista"></div>
@@ -652,16 +652,24 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
       <div class="campo"><label for="telefono">Tu celular</label><input id="telefono" inputmode="tel" autocomplete="tel" placeholder="Ej: 11 5555 5555"></div>
       <fieldset class="campo"><legend>¿Cómo lo recibís?</legend>
         <div class="opciones">
-          <label><input type="radio" name="entrega" id="retiro" value="Retiro" checked><span>Lo retiro</span></label>
+          <label><input type="radio" name="entrega" id="retiro" value="Retiro" checked><span id="retiro-txt">Lo retiro en Florida, Vicente López</span></label>
           <label><input type="radio" name="entrega" id="envio" value="Envío"><span>Envío a domicilio</span></label>
         </div>
       </fieldset>
-      <div class="campo" id="campo-dir" hidden><label for="direccion">Dirección de entrega</label><input id="direccion" autocomplete="street-address" placeholder="Calle, número y barrio"></div>
+      <div class="campo" id="campo-dir" hidden>
+        <label id="zona-t">¿En qué zona?</label>
+        <div class="opciones" role="radiogroup" aria-labelledby="zona-t">
+          <label><input type="radio" name="zona" value="vl" checked><span>Vicente López · <b id="envio-vl">$4.000</b></span></label>
+          <label><input type="radio" name="zona" value="otra"><span>Capital u otra zona · a coordinar</span></label>
+        </div>
+        <label for="direccion">Dirección de entrega</label><input id="direccion" autocomplete="street-address" placeholder="Calle, número y barrio">
+      </div>
       <fieldset class="campo"><legend>¿Cómo pagás?</legend>
         <div class="opciones">
           <label><input type="radio" name="pago" id="pago1" value="Transferencia" checked><span>Transferencia</span></label>
           <label><input type="radio" name="pago" id="pago2" value="Efectivo"><span>Efectivo</span></label>
         </div>
+        <p class="chica" id="nota-pago" style="margin:8px 0 0"></p>
       </fieldset>
       <div class="campo"><label for="aclaracion">Aclaraciones (opcional)</label><textarea id="aclaracion" rows="2" placeholder="Ej: sin tomate en la mitad"></textarea></div>
       <p class="error" id="error" hidden></p>
@@ -706,8 +714,9 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
       <pre class="mensaje" id="mensaje"></pre>
       <a class="secundario" id="abrir-wa" href="https://wa.me/" target="_blank" rel="noopener" hidden style="display:block;text-align:center;text-decoration:none;color:inherit">¿Dudas? Escribinos por WhatsApp</a>
       <div class="transferir" id="transferir" hidden>
-        <h3>Para pagar por transferencia</h3>
-        <p class="tr-total">Transferí <b id="tr-total"></b></p>
+        <h3 id="tr-titulo">Para pagar por transferencia</h3>
+        <p class="tr-total"><span id="tr-que">Transferí </span><b id="tr-total"></b></p>
+        <p class="chica" id="tr-resto" hidden></p>
         <div class="tr-dato"><span>Alias</span><b id="tr-alias"></b><button type="button" data-copiar="alias">Copiar</button></div>
         <div class="tr-dato"><span>CBU / CVU</span><b id="tr-cbu"></b><button type="button" data-copiar="cbu">Copiar</button></div>
         <p class="chica" id="tr-titular"></p>
@@ -735,6 +744,7 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
   /* Conexión con la base. En la maqueta queda en null y todo es de muestra; armar-sitio.py pone la dirección y la clave pública. */
   var BASE={url:"https://ikptgfyfqvgrhhemvzly.supabase.co",clave:"sb_publishable_Mk65UgFQ0zPuubaz0SMXpg_IJTNdh16"}, conectada=false, cargando=false;
   var ANTES=1; /* con cuántos días de anticipación se pide */
+  var CORTE=20, ENVIO_VL=4000, SENA=50, RETIRO="Florida, Vicente López"; /* hora de corte, envío en Vicente López, seña en efectivo (%), zona de retiro */
   var ESCALA=[{desde:12,pct:5},{desde:24,pct:10}];
   var PAGO={alias:"",cbu:"",titular:"",banco:""}; /* datos para transferir, salen de la base */ /* descuento por cantidad en sueltos */
   var TACHO='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
@@ -769,30 +779,38 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
      l:"Dos bandejas: una docena de jamón y queso y una docena especial. Para diez o doce personas."},
     {id:"c6",t:"c",tab:"combos",n:"Media docena clásica",d:"6 de jamón y queso.",p:16500,it:rep("jq",6),
      l:"Seis triples de jamón y queso. Para dos o tres."},
-    {id:"cfinal",t:"c",tab:"combos",ev:1,n:"Combo final",d:"Docena clásica y 2 gaseosas de 1,5 L.",p:38000,it:rep("jq",12),mas:7000,masTxt:"2 × Gaseosa 1,5 L",tag:"Finales · 28/11 y 12/12",
-     l:"Para ver el partido sin moverse del sillón: una docena de jamón y queso y dos gaseosas de litro y medio."},
-    {id:"cmesa",t:"c",tab:"combos",ev:1,n:"Combo Fiestas",d:"2 docenas de vitel toné y 1 de pollo.",p:139000,it:rep("vt",24).concat(rep("po",12)),tag:"🎄 Navidad y fin de año",foto:"foto-vt.jpg",
-     l:"La mesa de las fiestas resuelta: dos docenas de vitel toné, el clásico de Navidad, y una docena de pollo. 36 triples para compartir."},
-    {id:"c24vt",t:"c",tab:"combos",ev:1,n:"Dos docenas de vitel toné",d:"24 de vitel toné.",p:102000,it:rep("vt",24),tag:"🎄 Fiestas",foto:"foto-vt.jpg",
-     l:"Veinticuatro triples de vitel toné: carne de peceto tierna con salsa de atún y anchoas y queso Tybo. Para la mesa grande."},
+    {id:"c18",t:"c",tab:"combos",n:"18 clásicos",d:"6 de jamón y queso, 6 con tomate y 6 con huevo.",p:51000,it:rep("jq",6).concat(rep("jqt",6),rep("jqh",6)),foto:"combo-c12s.jpg",
+     l:"Los tres clásicos, seis de cada uno: jamón y queso, jamón, queso y tomate, y jamón, queso y huevo. Para siete u ocho personas."},
+    {id:"c24e",t:"c",tab:"combos",n:"24 especiales",d:"6 de pollo, 6 de berenjena, 6 de ternera y 6 de vitel toné.",p:89000,it:rep("po",6).concat(rep("be",6),rep("te",6),rep("vt",6)),foto:"combo-c12e.jpg",
+     l:"Dos docenas con las cuatro recetas de la casa, seis de cada una: pollo, berenjenas al escabeche, ternera y vitel toné."},
+    {id:"cff",t:"c",tab:"combos",ev:1,n:"Caja Felices Fiestas",d:"6 de vitel toné.",p:27500,it:rep("vt",6),tag:"🎄 Para regalar",foto:"foto-vt.jpg",
+     l:"Media docena de vitel toné en su caja: carne de peceto tierna con salsa de atún y anchoas y queso Tybo. Para la mesa chica o para regalar."},
     {id:"c12vt",t:"c",tab:"combos",ev:1,n:"Docena de vitel toné",d:"12 de vitel toné.",p:53000,it:rep("vt",12),tag:"🎄 Fiestas",foto:"foto-vt.jpg",
-     l:"Doce triples de vitel toné, como en las fiestas pero todo el año."},
-    {id:"c12po",t:"c",tab:"combos",ev:1,n:"Docena de pollo",d:"12 de pollo.",p:40000,it:rep("po",12),tag:"🎄 Fiestas",foto:"foto-po.jpg",
-     l:"Doce triples de pollo con queso crema, tomate, verdeo y queso Tybo. Suaves y cremosos."},
-    {id:"c48",t:"c",tab:"combos",ev:1,n:"Caja fiesta",d:"4 docenas. Para 20 personas.",p:139000,it:rep("jq",24).concat(SURT,ESP),tag:"Despedidas de año",
-     l:"Para despedidas de año, cumpleaños y reuniones grandes: dos docenas clásicas, una surtida y una especial."},
+     l:"Doce triples de vitel toné, el clásico de las fiestas."},
+    {id:"cvp",t:"c",tab:"combos",ev:1,n:"Docena vitel toné y pollo",d:"6 de vitel toné y 6 de pollo.",p:47000,it:rep("vt",6).concat(rep("po",6)),tag:"🎄 Fiestas",foto:"foto-vt.jpg",
+     l:"Media docena de vitel toné y media de pollo con queso crema, tomate y verdeo. Lo mejor de la mesa de fiestas."},
+    {id:"cvjq",t:"c",tab:"combos",ev:1,n:"Vitel toné y jamón y queso (24)",d:"12 de vitel toné y 12 de jamón y queso.",p:84000,it:rep("vt",12).concat(rep("jq",12)),tag:"🎄 Fiestas",foto:"foto-vt.jpg",
+     l:"Dos docenas para la mesa grande: doce de vitel toné y doce del clásico jamón y queso."},
+    {id:"cvpo",t:"c",tab:"combos",ev:1,n:"Vitel toné y pollo (24)",d:"12 de vitel toné y 12 de pollo.",p:92000,it:rep("vt",12).concat(rep("po",12)),tag:"🎄 Fiestas",foto:"foto-vt.jpg",
+     l:"Dos docenas de las especiales que más salen en las fiestas: doce de vitel toné y doce de pollo."},
 
     {id:"pic2",t:"x",tab:"picadas",n:"Picada box para 2",d:"Quesos y fiambres, lista para servir.",p:32000,foto:"extra-picada-2.jpg",l:PICADA},
     {id:"pic4",t:"x",tab:"picadas",n:"Picada box para 4",d:"Quesos y fiambres, lista para servir.",p:40000,foto:"extra-picada-4.jpg",l:PICADA},
     {id:"pic6",t:"x",tab:"picadas",n:"Picada box para 6",d:"Quesos y fiambres, lista para servir.",p:50000,foto:"extra-picada-6.jpg",l:PICADA},
 
-    {id:"gas",t:"x",tab:"bebidas",gr:"Gaseosas y aguas",n:"Gaseosa 1,5 L",d:"Cola, lima-limón o naranja.",p:3500,foto:"extra-gaseosa.jpg",
-     l:"Gaseosa de litro y medio, bien fría. Elegí el sabor en las aclaraciones del pedido: cola, lima-limón o naranja."},
-    {id:"agua",t:"x",tab:"bebidas",gr:"Gaseosas y aguas",n:"Agua saborizada 1,5 L",d:"Pomelo o manzana.",p:2800,foto:"extra-agua.jpg",
-     l:"Agua saborizada de litro y medio, bien fría. Elegí pomelo o manzana en las aclaraciones del pedido."},
-    {id:"heineken",t:"x",tab:"bebidas",gr:"Cervezas",n:"Heineken lata",d:"Lata de 473 ml.",p:3000,foto:"beb-heineken.jpg",l:"Cerveza Heineken en lata de 473 ml. Sale helada. Solo para mayores de 18 años."},
+    {id:"coca",t:"x",tab:"bebidas",gr:"Gaseosas y aguas",n:"Coca-Cola 1,75 L",d:"Común o Zero.",p:4500,foto:"beb-coca.jpg",
+     l:"Coca-Cola de 1,75 L, bien fría. Si la querés Zero, avisanos en las aclaraciones del pedido."},
+    {id:"sprite",t:"x",tab:"bebidas",gr:"Gaseosas y aguas",n:"Sprite 1,75 L",d:"Común o Zero.",p:4500,foto:"beb-sprite.jpg",
+     l:"Sprite de 1,75 L, bien fría. Si la querés Zero, avisanos en las aclaraciones del pedido."},
+    {id:"levite",t:"x",tab:"bebidas",gr:"Gaseosas y aguas",n:"Levité 1,5 L",d:"Pomelo o naranja.",p:2800,foto:"beb-levite.jpg",
+     l:"Agua saborizada Levité de 1,5 L. Elegí pomelo o naranja en las aclaraciones del pedido."},
+    {id:"villa",t:"x",tab:"bebidas",gr:"Gaseosas y aguas",n:"Agua Villavicencio 1,5 L",d:"Sin gas.",p:2000,foto:"beb-villavicencio.jpg",
+     l:"Agua mineral Villavicencio sin gas, de 1,5 L."},
+    {id:"heineken",t:"x",tab:"bebidas",gr:"Cervezas",n:"Heineken lata",d:"Lata de 473 ml.",p:3500,foto:"beb-heineken.jpg",l:"Cerveza Heineken en lata de 473 ml. Sale helada. Solo para mayores de 18 años."},
+    {id:"amstel",t:"x",tab:"bebidas",gr:"Cervezas",n:"Amstel lata",d:"Lata de 473 ml.",p:2500,foto:"beb-amstel.jpg",l:"Cerveza Amstel en lata de 473 ml. Sale helada. Solo para mayores de 18 años."},
     {id:"heineken-p",t:"x",tab:"bebidas",gr:"Cervezas",n:"Heineken porrón",d:"Porrón de 330 ml.",p:2800,foto:"beb-heineken-porron.jpg",l:"Cerveza Heineken en porrón de 330 ml. Sale helada. Solo para mayores de 18 años."},
-    {id:"corona",t:"x",tab:"bebidas",gr:"Cervezas",n:"Corona",d:"Porrón de 330 ml.",p:3200,foto:"beb-corona.jpg",l:"Cerveza Corona en porrón de 330 ml. Sale helada. Solo para mayores de 18 años."},
+    {id:"corona",t:"x",tab:"bebidas",gr:"Cervezas",n:"Corona 330 ml",d:"Porrón de 330 ml.",p:4000,foto:"beb-corona.jpg",l:"Cerveza Corona en porrón de 330 ml. Sale helada. Solo para mayores de 18 años."},
+    {id:"corona710",t:"x",tab:"bebidas",gr:"Cervezas",n:"Corona 710 ml",d:"Botella de 710 ml.",p:7000,foto:"beb-corona710.jpg",l:"Cerveza Corona en botella de 710 ml, para compartir. Sale helada. Solo para mayores de 18 años."},
     {id:"stella",t:"x",tab:"bebidas",gr:"Cervezas",n:"Stella Artois Pure Gold",d:"La nueva. Porrón de 330 ml.",p:3400,foto:"beb-stella.jpg",l:"La nueva Stella Artois Pure Gold: sin gluten y con menos calorías. Porrón de 330 ml. Sale helada. Solo para mayores de 18 años."},
 
     {id:"six-heineken",t:"x",tab:"bebidas",gr:"Combos de cerveza",n:"Six pack Heineken",d:"6 latas de 473 ml.",p:16500,b:18000,trae:["6 × Heineken, lata de 473 ml"],foto:"beb-six-heineken.jpg",l:"Seis latas de Heineken, heladas. Para compartir. Solo para mayores de 18 años."},
@@ -815,13 +833,18 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
             {id:"s19",c:"Sáb 19/12",v:"sábado 19/12",cupo:120,tom:44},
             {id:"x24",c:"Jue 24/12",v:"jueves 24/12 (Nochebuena)",cupo:240,tom:96,f:"Nochebuena"},
             {id:"x31",c:"Jue 31/12",v:"jueves 31/12 (fin de año)",cupo:240,tom:52,f:"Fin de año"}];
-  var MINIMO=24; /* pedido mínimo, en sándwiches: cuentan los sueltos y los de los combos */
+  var MINIMO=12; /* pedido mínimo, en sándwiches: cuentan los sueltos y los de los combos */
   var q={}, diaSel="v27", socio=null, vista="menu", prodId="", volverY=0, ultimo="";
   var cierre=Date.now()+((24+5)*3600+17*60)*1000;
   var $=function(id){return document.getElementById(id)};
   var plata=function(n){return "$"+n.toLocaleString("es-AR")};
   function esc(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
   function cant(id){return q[id]||0}
+  /* el mínimo dicho en criollo: "1 docena", "2 docenas" o "18 sándwiches" */
+  function minTxt(){return MINIMO%12===0?(MINIMO===12?"1 docena":MINIMO/12+" docenas"):MINIMO+" sándwiches"}
+  /* envío según lo que eligió: Vicente López tiene precio fijo, las otras zonas se coordinan */
+  function envio(){if(marcado("entrega")!=="Envío")return {n:0,t:""};return marcado("zona")==="vl"?{n:ENVIO_VL,t:"Envío a Vicente López"}:{n:0,t:"Envío a otra zona (a coordinar)"}}
+  function redondo(n){return Math.round(n/100)*100}
   function foto(i){return "img/"+(i.foto||(i.t==="g"?"foto-"+i.id+".jpg":"combo-"+i.id+".jpg"))}
   function suelto(lista){var t=0;lista.forEach(function(id){t+=POR_ID[id].p});return t}
   function brutoDe(i){return i.t==="c"?suelto(i.it)+(i.mas||0):(i.b||i.p)}
@@ -876,7 +899,7 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
     DIAS.forEach(function(x){var s=estado(x);
       h+='<button type="button" class="dia '+s.k+'" data-dia="'+x.id+'" aria-pressed="'+(x.id===diaSel)+'"'+(s.q===0?" disabled":"")+'><b>'+(x.f?"<i>"+x.f+"</i>":"")+x.c+'</b>'+(x.cupo==null?'':'<span class="medidor"><i style="width:'+Math.round(100*x.tom/x.cupo)+'%"></i></span>')+'<small>'+s.t+'</small></button>'});
     $("dias").innerHTML=h; reloj()}
-  function reloj(){if(BASE){$("reloj").textContent=conectada?"Se pide hasta "+(ANTES===1?"el día anterior":ANTES+" días antes"):"";return}var s=Math.max(0,Math.floor((cierre-Date.now())/1000)),p=function(n){return (n<10?"0":"")+n};
+  function reloj(){if(BASE){$("reloj").textContent=conectada?"Se pide hasta las "+CORTE+" hs "+(ANTES===1?"del día anterior":"de "+ANTES+" días antes"):"";return}var s=Math.max(0,Math.floor((cierre-Date.now())/1000)),p=function(n){return (n<10?"0":"")+n};
     $("reloj").textContent="Vie 27 cierra en "+Math.floor(s/86400)+" d "+p(Math.floor(s%86400/3600))+":"+p(Math.floor(s%3600/60))+":"+p(s%60)}
 
   function enCarro(){return ITEMS.filter(function(i){return cant(i.id)>0})}
@@ -898,9 +921,10 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
     var s=x.sandwiches,falta=MINIMO-s;
     $("caja-avance").style.width=Math.min(100,100*s/MINIMO)+"%";
     $("marca24").classList.toggle("si",s>=MINIMO);
-    $("caja-msj").innerHTML=s===0?"El pedido mínimo es de <b>2 docenas</b>. Combos y sueltos suman por igual.":
-      falta>0?"Llevás "+s+". Te "+(falta===1?"falta <b>1</b>":"faltan <b>"+falta+"</b>")+" para el mínimo de 2 docenas.":
-      "<b>¡Llegaste al mínimo!</b>"+(x.pct?" Tenés "+x.pct+"% menos en los sueltos.":n>0&&n<12?" Con 12 sueltos ahorrás 5%.":"");
+    $("marca24").textContent="Mínimo: "+minTxt()+(MINIMO%12===0?" ("+MINIMO+")":"");
+    $("caja-msj").innerHTML=s===0?"El pedido mínimo es de <b>"+minTxt()+"</b>. Combos y sueltos suman por igual.":
+      falta>0?"Llevás "+s+". Te "+(falta===1?"falta <b>1</b>":"faltan <b>"+falta+"</b>")+" para el mínimo de "+minTxt()+".":
+      "<b>¡Llegaste al mínimo!</b>"+(x.pct?" Tenés "+x.pct+"% menos en los sueltos.":"");
   }
 
   function refrescar(){
@@ -914,7 +938,7 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
     $("barra-cant").textContent=x.sandwiches?"Pedir "+x.sandwiches+(x.sandwiches===1?" sándwich":" sándwiches"):"Hacer el pedido";
     $("barra-total").textContent=plata(x.total);
     $("barra-nota").textContent=pasa?"Para el "+d.c+" quedan "+lugar+" lugares. Sacá "+(x.sandwiches-lugar)+" o cambiá el día.":
-      poco?"Te faltan "+(MINIMO-x.sandwiches)+" sándwiches para el mínimo de 2 docenas.":
+      poco?"Te faltan "+(MINIMO-x.sandwiches)+" sándwiches para el mínimo de "+minTxt()+".":
       "Para el "+d.c+(x.ahorro?" · ahorrás "+plata(x.ahorro):"")+" · ★ "+x.puntos+" puntos";
     var caida=BASE&&!conectada;
     if(caida)$("barra-nota").textContent=cargando?"Buscando los lugares…":"No pudimos conectar. Recargá la página.";
@@ -960,16 +984,23 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
     grupo("x","Para acompañar");return r}
   function pintarResumen(animar){var x=cuenta(),h="",n=0,d=function(){return animar?' style="animation-delay:'+(0.35+0.07*n++).toFixed(2)+'s"':' style="animation:none"'};
     renglones().forEach(function(r){h+=r.t?'<li class="titulo"'+d()+'><span>'+r.t+'</span><span></span></li>':"<li"+d()+"><span>"+r.a+"</span><span>"+r.b+"</span></li>"});
-    h+='<li class="total"'+d()+'><span>Total</span><span>'+plata(x.total)+"</span></li>";
+    var e=envio();if(e.t)h+="<li"+d()+"><span>"+e.t+"</span><span>"+(e.n?plata(e.n):"—")+"</span></li>";
+    h+='<li class="total"'+d()+'><span>Total</span><span>'+plata(x.total+e.n)+"</span></li>";
+    pintarPago(x.total+e.n);
     $("ticket-dia").textContent=dia().c; $("resumen").innerHTML=h;
     $("ticket-pie").textContent=(x.ahorro?"Ahorrás "+plata(x.ahorro)+" · ":"")+"★ sumás "+x.puntos+" puntos";
     if(socio){if(!$("nombre").value)$("nombre").value=socio.nombre;if(!$("telefono").value)$("telefono").value=socio.cel}}
-  function listaTexto(){var x=cuenta(),l=[];
+  function listaTexto(){var x=cuenta(),l=[],e=envio();
     renglones().forEach(function(r){l.push(r.t?"\n"+r.t.toUpperCase():"• "+r.a)});
-    l.push("\nTotal: "+plata(x.total));return l.join("\n").replace(/^\n/,"")}
+    if(e.t)l.push("• "+e.t+(e.n?": "+plata(e.n):""));
+    l.push("\nTotal: "+plata(x.total+e.n));return l.join("\n").replace(/^\n/,"")}
+  /* debajo de "¿Cómo pagás?": qué pasa con cada forma de pago */
+  function pintarPago(total){var n=$("nota-pago");if(!n)return;
+    n.textContent=marcado("pago")==="Efectivo"?"Pagás en efectivo al recibir. Para confirmar el pedido se adelanta una seña del "+SENA+"% ("+plata(redondo(total*SENA/100))+") por transferencia.":
+      "Al hacer el pedido te mostramos el alias para transferir y subir el comprobante."}
   function marcado(nombre){var e=document.querySelector('input[name="'+nombre+'"]:checked');return e?e.value:""}
   function armarMensaje(nro){var l=[nro?"Pedido N° "+nro:"Hola! Quiero hacer un pedido 🥪","",listaTexto(),"","Para el "+dia().v];
-    l.push(marcado("entrega")==="Envío"?"Envío a: "+$("direccion").value.trim():"Lo retiro");
+    l.push(marcado("entrega")==="Envío"?"Envío a: "+$("direccion").value.trim()+(marcado("zona")==="vl"?" (Vicente López)":" (otra zona)"):"Lo retiro en "+RETIRO);
     l.push("Pago: "+marcado("pago")+(marcado("pago")==="Transferencia"&&PAGO.alias?" (al alias "+PAGO.alias+")":""),"Nombre: "+$("nombre").value.trim(),"Celular: "+$("telefono").value.trim());
     if($("aclaracion").value.trim())l.push("Aclaración: "+$("aclaracion").value.trim());
     return l.join("\n")}
@@ -1015,7 +1046,8 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
       .then(function(r){return r.json().then(function(j){if(!r.ok){var e=new Error(j&&j.code==="P0001"?j.message:"");e.dicho=!!(j&&j.code==="P0001");throw e}return j})})}
   var DC=["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"],DL=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
   function diaDeBase(r){var a=r.fecha.split("-"),f=new Date(+a[0],a[1]-1,+a[2]),dm=(+a[2])+"/"+(+a[1]);
-    return {id:r.fecha,fecha:r.fecha,c:DC[f.getDay()]+" "+dm,v:DL[f.getDay()]+" "+dm+(r.etiqueta?" ("+r.etiqueta+")":""),cupo:r.cupo,tom:r.cupo==null?r.tomados:Math.min(r.cupo,r.tomados),f:r.etiqueta||""}}
+    var man=new Date(Date.now()+864e5).toLocaleDateString("en-CA",{timeZone:"America/Argentina/Buenos_Aires"});if(!r.etiqueta&&r.fecha===man)r.etiqueta="Mañana";
+    return {id:r.fecha,fecha:r.fecha,c:DC[f.getDay()]+" "+dm,v:DL[f.getDay()]+" "+dm+(r.etiqueta&&r.etiqueta!=="Mañana"?" ("+r.etiqueta+")":""),cupo:r.cupo,tom:r.cupo==null?r.tomados:Math.min(r.cupo,r.tomados),f:r.etiqueta||""}}
   function ponerDias(filas){var l=filas.filter(function(r){return r.cupo==null||r.cupo>0}).map(diaDeBase);if(!l.length)return false;
     DIAS=l;var libre=function(d){return d.cupo==null||d.cupo-d.tom>0};
     var mio=DIAS.filter(function(d){return d.id===diaSel&&libre(d)})[0]||DIAS.filter(libre)[0]||DIAS[0];diaSel=mio.id;return true}
@@ -1029,6 +1061,8 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
         if(x.promo_pct&&(!x.promo_hasta||x.promo_hasta>=hoyAR)){i.p=Math.round(x.precio*(100-x.promo_pct)/100/100)*100;i.promo={pct:x.promo_pct,texto:x.promo_texto||"",hasta:x.promo_hasta};if(i.t!=="c")i.b=Math.max(i.b||0,x.precio)}
         return true});
       if(a.minimo_sandwiches>0)MINIMO=a.minimo_sandwiches;if(a.anticipacion_dias>=0)ANTES=a.anticipacion_dias;
+      if(a.hora_corte>0)CORTE=a.hora_corte;if(a.envio_vl>=0)ENVIO_VL=a.envio_vl;if(a.sena_pct>=0)SENA=a.sena_pct;if(typeof a.retiro_zona==="string"&&a.retiro_zona)RETIRO=a.retiro_zona;
+      pintarEntrega();
       if(a.descuento_sueltos&&a.descuento_sueltos.length!==undefined)ESCALA=a.descuento_sueltos;
       if(typeof a.whatsapp==="string")WHATSAPP=a.whatsapp.replace(/\D/g,"");
       ["alias","cbu","titular","banco"].forEach(function(k){if(typeof a["pago_"+k]==="string")PAGO[k]=a["pago_"+k]});
@@ -1047,9 +1081,18 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
       .catch(function(){aviso.textContent="No se pudo subir. Probá de nuevo, o mandalo por WhatsApp."})}
   function copiar(b,texto){var ok=function(){var t=b.textContent;b.textContent="¡Copiado!";setTimeout(function(){b.textContent=t},1500)};
     try{navigator.clipboard.writeText(texto).then(ok,function(){})}catch(e){}}
-  function mostrarListo(msj,clave,total,transfiere,numero){if(BASE&&numero){$("listo-t").textContent="¡Pedido N° "+numero+" recibido!"}var tb=$("transferir");if(tb){tb.hidden=!(transfiere&&clave&&(PAGO.alias||PAGO.cbu));
-    if(!tb.hidden){$("tr-total").textContent=plata(total);$("tr-alias").textContent=PAGO.alias||"—";$("tr-cbu").textContent=PAGO.cbu||"—";$("tr-titular").textContent=[PAGO.titular,PAGO.banco].filter(Boolean).join(" · ")||"—";$("tr-aviso").textContent="";tb.dataset.clave=clave}}
+  /* r: lo que devolvió la base (número, total, seña, dirección de retiro) */
+  function mostrarListo(msj,clave,r,pago){r=r||{};var numero=r.numero,ef=pago==="Efectivo",monto=ef?r.sena:r.total;
+    if(BASE&&numero){$("listo-t").textContent="¡Pedido N° "+numero+" recibido!"}
+    $("listo-s").textContent="Ya nos llegó. Te confirmamos por WhatsApp al celular que pusiste."+(r.retiro?" Lo retirás en "+r.retiro+".":"");
+    var tb=$("transferir");if(tb){tb.hidden=!(clave&&monto>0&&(PAGO.alias||PAGO.cbu));
+    if(!tb.hidden){$("tr-titulo").textContent=ef?"Seña para confirmar tu pedido":"Para pagar por transferencia";
+      $("tr-total").textContent=plata(monto);$("tr-que").textContent=ef?"Transferí la seña de ":"Transferí ";
+      $("tr-resto").hidden=!ef;$("tr-resto").textContent=ef?"El resto ("+plata(r.total-r.sena)+") lo pagás en efectivo al recibir.":"";
+      $("tr-alias").textContent=PAGO.alias||"—";$("tr-cbu").textContent=PAGO.cbu||"—";$("tr-titular").textContent=[PAGO.titular,PAGO.banco].filter(Boolean).join(" · ")||"—";$("tr-aviso").textContent="";tb.dataset.clave=clave}}
     $("mensaje").textContent=msj;var sg=$("seguir");sg.hidden=!clave;$("seguir-muestra").hidden=!!clave;if(clave)sg.href="pedido/?c="+clave;var w=$("abrir-wa");if(w){w.hidden=!WHATSAPP;w.href="https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent((BASE?"Hola! Te escribo por mi pedido. ":"")+msj)}ver("listo")}
+  /* textos de retiro y envío con los valores de la base */
+  function pintarEntrega(){if($("retiro-txt"))$("retiro-txt").textContent="Lo retiro en "+RETIRO;if($("envio-vl"))$("envio-vl").textContent=plata(ENVIO_VL)}
 
   /* ---- arranque ---- */
   try{var g0=JSON.parse(localStorage.getItem("miga-pedido3")||"null");
@@ -1116,7 +1159,8 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
     if(BASE&&SES){try{fetch(BASE.url+"/auth/v1/logout",{method:"POST",headers:{apikey:BASE.clave,Authorization:"Bearer "+SES.a}}).catch(function(){})}catch(x){}
       try{localStorage.removeItem("miga-panel")}catch(x){} SES=null;$("ir-panel").hidden=true}
     socio=null;try{localStorage.removeItem("miga-socio")}catch(x){} pintarCuenta();refrescar();if(BASE)ver("menu")});
-  document.querySelectorAll('input[name="entrega"]').forEach(function(r){r.addEventListener("change",function(){$("campo-dir").hidden=marcado("entrega")!=="Envío"})});
+  document.querySelectorAll('input[name="entrega"],input[name="zona"],input[name="pago"]').forEach(function(r){r.addEventListener("change",function(){$("campo-dir").hidden=marcado("entrega")!=="Envío";if(vista==="pedido")pintarResumen(false)})});
+  pintarEntrega();
   $("copiar").addEventListener("click",function(){var b=this,t=listaTexto();
     var ok=function(){b.textContent="Lista copiada";setTimeout(function(){b.textContent="Copiar la lista para mandar al grupo"},1800)};
     try{navigator.clipboard.writeText(t).then(ok,function(){b.textContent="No se pudo copiar"})}catch(e){b.textContent="No se pudo copiar"}});
@@ -1128,16 +1172,16 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
     else if($("telefono").value.replace(/\D/g,"").length<8)falta="Falta tu celular, con característica.";
     else if(marcado("entrega")==="Envío"&&!$("direccion").value.trim())falta="Falta la dirección para el envío.";
     $("error").hidden=!falta;$("error").textContent=falta;if(falta)return;
-    if(!BASE){mostrarListo(armarMensaje());return}
+    if(!BASE){mostrarListo(armarMensaje(),null,null,marcado("pago"));return}
     var boton=this.querySelector(".enviar"),texto=boton.textContent,items=[];
     if(boton.disabled)return;
     enCarro().forEach(function(i){items.push({id:i.id,c:cant(i.id)})});
     boton.disabled=true;boton.textContent="Guardando tu pedido…";
     pedir("rpc/crear_pedido",{p:{fecha:dia().fecha,nombre:$("nombre").value.trim(),telefono:$("telefono").value.trim(),
-      entrega:marcado("entrega")==="Envío"?"envio":"retiro",direccion:$("direccion").value.trim(),pago:marcado("pago").toLowerCase(),
+      entrega:marcado("entrega")==="Envío"?"envio":"retiro",zona:marcado("zona"),direccion:$("direccion").value.trim(),pago:marcado("pago").toLowerCase(),
       aclaracion:$("aclaracion").value.trim(),items:items}}).then(function(r){
         var msj=armarMensaje(r.numero);boton.disabled=false;boton.textContent=texto;
-        mostrarListo(msj,r.clave,r.total,marcado("pago")==="Transferencia",r.numero);q={};$("aclaracion").value="";refrescar();cargarDias().catch(function(){});
+        mostrarListo(msj,r.clave,r,marcado("pago"));q={};$("aclaracion").value="";refrescar();cargarDias().catch(function(){});
       }).catch(function(e){boton.disabled=false;boton.textContent=texto;
         $("error").hidden=false;$("error").textContent=e.dicho?e.message:"No pudimos guardar tu pedido. Revisá tu conexión y probá de nuevo.";
         if(e.dicho)cargarDias().catch(function(){})})});

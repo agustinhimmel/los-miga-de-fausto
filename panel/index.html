@@ -271,7 +271,7 @@ details .dos{margin-top:8px}
   function renovar(){if(!renovando)renovando=ficha("refresh_token",{refresh_token:S.r}).then(function(x){renovando=null;return x},function(e){renovando=null;if(e.estado)afuera();throw e});return renovando}
   function llamar(camino,opt){opt=opt||{};
     var ir=function(){return fetch(BASE.url+"/rest/v1/"+camino,{method:opt.metodo||(opt.cuerpo?"POST":"GET"),body:opt.cuerpo?JSON.stringify(opt.cuerpo):undefined,
-      headers:{apikey:BASE.clave,Authorization:"Bearer "+S.a,"Content-Type":"application/json",Prefer:opt.metodo==="PATCH"?"return=minimal":"return=representation"}})};
+      headers:{apikey:BASE.clave,Authorization:"Bearer "+S.a,"Content-Type":"application/json",Prefer:(opt.metodo==="PATCH"?"return=minimal":"return=representation")+(opt.extra&&opt.extra.Prefer?","+opt.extra.Prefer:"")}})};
     var antes=S.v-Date.now()<60000?renovar():Promise.resolve();
     return antes.then(ir).then(function(r){if(r.status===401)return renovar().then(ir);return r})
       .then(function(r){if(!r.ok)return r.json().catch(function(){return {}}).then(function(j){var e=new Error("La base contestó "+r.status);if(j&&j.code==="P0001")e.dicho=j.message;else if(j&&j.code==="23505")e.dicho="Ya existe uno con ese nombre.";throw e});
@@ -345,6 +345,8 @@ details .dos{margin-top:8px}
       en_camino:p.entrega==="envio"?"Hola "+n+"! Tu pedido N° "+p.numero+" ya está en camino. Podés ver por dónde viene acá:":"Hola "+n+"! Tu pedido N° "+p.numero+" ya está listo para retirar.",
       entregado:"Gracias "+n+"! Que los disfrutes.",cancelado:"Hola "+n+", tu pedido N° "+p.numero+" quedó cancelado."}[p.estado];
     if(p.cobrado&&p.estado!=="cancelado")m+="\n✓ Ya recibimos tu pago. ¡Gracias!";
+    else if(p.pago==="efectivo"&&p.sena_ok&&p.estado!=="cancelado")m+="\n✓ Ya recibimos la seña. El resto ("+plata(p.total-p.sena)+") lo pagás en efectivo.";
+    else if(p.pago==="efectivo"&&p.sena>0&&p.estado==="nuevo")m+="\nPara confirmarlo, transferí la seña de "+plata(p.sena)+" (alias en el enlace de abajo) y subí el comprobante ahí mismo.";
     if(p.estado!=="entregado"&&p.estado!=="cancelado")m+=(p.estado==="en_camino"&&p.entrega==="envio"?"\n":"\nSeguilo acá: ")+enlaceSeguir(p);
     return "https://wa.me/"+telWa(p.telefono)+"?text="+encodeURIComponent(m)}
   function tarjeta(p){var s=siguiente(p),a=anterior(p),h="";
@@ -356,11 +358,15 @@ details .dos{margin-top:8px}
       (p.aclaracion?'<p class="nota-cli">'+esc(p.aclaracion)+'</p>':'')+'<ul class="lista">';
     p.pedido_renglones.slice().sort(function(x,y){return x.id-y.id}).forEach(function(r){h+="<li><span>"+r.cantidad+" × "+esc(r.nombre)+"</span><span>"+plata(r.cantidad*r.precio)+"</span></li>"});
     if(p.descuento)h+="<li><span>Descuento</span><span>−"+plata(p.descuento)+"</span></li>";
+    if(p.entrega==="envio")h+="<li><span>"+(p.zona==="otra"?"Envío a otra zona: a coordinar con el cliente":"Envío a Vicente López")+"</span><span>"+(p.costo_envio?plata(p.costo_envio):"—")+"</span></li>";
     h+='</ul><div class="total"><span>Total · '+p.sandwiches+' sándwiches</span><span>'+plata(p.total)+'</span></div><div class="acciones">';
     if(s)h+='<button type="button" class="boton" data-estado="'+s[0]+'" data-id="'+p.id+'">'+s[1]+'</button>';
-    if(p.comprobante)h+='<div class="comp'+(p.cobrado?" ok":"")+'"><span>📎 '+(p.cobrado?"Pago confirmado. Comprobante":"Mandó el comprobante")+(p.comprobante_subido?" el "+new Date(p.comprobante_subido).toLocaleString("es-AR",{day:"numeric",month:"numeric",hour:"2-digit",minute:"2-digit"}):"")+'</span><button type="button" class="boton suave" data-comp="'+esc(p.comprobante)+'">Ver comprobante</button></div>';
+    var sena=p.pago==="efectivo"&&p.sena>0;
+    if(sena)h+='<div class="comp'+(p.sena_ok||p.cobrado?" ok":"")+'"><span>💵 Seña de '+plata(p.sena)+' por transferencia · '+(p.sena_ok?"confirmada. Resto en efectivo: "+plata(p.total-p.sena):p.comprobante?"mandó el comprobante":"todavía no la mandó")+'</span>'+
+      (p.sena_ok||p.cobrado?"":'<label class="cobro"><input type="checkbox" data-sena="'+p.id+'">Confirmar seña</label>')+'</div>';
+    if(p.comprobante)h+='<div class="comp'+(p.cobrado||(sena&&p.sena_ok)?" ok":"")+'"><span>📎 '+(p.cobrado?"Pago confirmado. Comprobante":sena?"Comprobante de la seña":"Mandó el comprobante")+(p.comprobante_subido?" el "+new Date(p.comprobante_subido).toLocaleString("es-AR",{day:"numeric",month:"numeric",hour:"2-digit",minute:"2-digit"}):"")+'</span><button type="button" class="boton suave" data-comp="'+esc(p.comprobante)+'">Ver comprobante</button></div>';
     h+='<div class="dos"><a class="boton wa" target="_blank" rel="noopener" href="'+esc(avisoWa(p))+'">Avisarle por WhatsApp</a>'+
-      '<label class="cobro'+(p.cobrado?" si":"")+'"><input type="checkbox" data-cobro="'+p.id+'"'+(p.cobrado?" checked":"")+'>'+(p.cobrado?"Cobrado":p.comprobante?"Confirmar pago":"Marcar cobrado")+'</label></div>';
+      '<label class="cobro'+(p.cobrado?" si":"")+'"><input type="checkbox" data-cobro="'+p.id+'"'+(p.cobrado?" checked":"")+'>'+(p.cobrado?"Cobrado":p.comprobante&&!sena?"Confirmar pago":"Marcar cobrado")+'</label></div>';
     h+='<a class="enlace-cal" target="_blank" rel="noopener" href="'+esc(enlaceCal(p))+'">📅 Agregar a mi Google Calendar</a>';
     if(a||p.estado!=="cancelado"){h+='<details><summary>Más opciones</summary><div class="dos">'+
       (a?'<button type="button" class="boton suave" data-estado="'+a+'" data-id="'+p.id+'">'+(p.estado==="cancelado"?"Reabrir el pedido":"Volver un paso atrás")+'</button>':"<span></span>")+
@@ -369,14 +375,14 @@ details .dos{margin-top:8px}
   /* ---------- pedidos: filtros por estado, por día y búsqueda; cada pedido se despliega ---------- */
   var ESTADOS=[["activos","Por hacer","todo lo que falta entregar"],["nuevo","Para confirmar"],["confirmado","Confirmados"],["en_preparacion","En preparación"],
     ["en_camino","En camino / para retirar"],["revisar","Pagos a revisar","mandaron comprobante y falta confirmar"],["sin_cobrar","Sin cobrar"],["entregado","Entregados"],["cancelado","Cancelados"],["todos","Todos"]];
-  function pasaEstado(p,f){return f==="todos"?true:f==="activos"?(p.estado!=="entregado"&&p.estado!=="cancelado"):f==="sin_cobrar"?(!p.cobrado&&p.estado!=="cancelado"):f==="revisar"?(!!p.comprobante&&!p.cobrado&&p.estado!=="cancelado"):p.estado===f}
+  function pasaEstado(p,f){return f==="todos"?true:f==="activos"?(p.estado!=="entregado"&&p.estado!=="cancelado"):f==="sin_cobrar"?(!p.cobrado&&p.estado!=="cancelado"):f==="revisar"?(!!p.comprobante&&!p.cobrado&&!p.sena_ok&&p.estado!=="cancelado"):p.estado===f}
   function pasaDia(p,f){var H=hoy();return f==="todos"?true:f==="hoy"?p.fecha_entrega===H:f==="manana"?p.fecha_entrega===masDias(H,1):f==="semana"?(p.fecha_entrega>=H&&p.fecha_entrega<=masDias(H,6)):f==="pasados"?p.fecha_entrega<H:p.fecha_entrega===f}
   function pasaBusca(p){if(!buscar)return true;var q=buscar.toLowerCase(),d=q.replace(/\D/g,"");
     return p.nombre.toLowerCase().indexOf(q)>=0||(d&&(String(p.telefono).replace(/\D/g,"").indexOf(d)>=0||String(p.numero)===d))}
   function filaPedido(p){var ab=!!abiertos[p.id],t=p.sandwiches+" sándw.";
     return '<div class="ped'+(ab?" abierto":"")+(p.estado==="entregado"||p.estado==="cancelado"?" apagado":"")+'"><button type="button" class="ped-fila" data-abrir="'+p.id+'" aria-expanded="'+ab+'">'+
       '<span class="ped-n">N° '+p.numero+'</span><span class="ped-quien"><b>'+esc(p.nombre)+'</b><small>'+fechaCorta(p.fecha_entrega)+" · "+(p.entrega==="envio"?"Envío":"Retira")+" · "+t+'</small></span>'+
-      '<span class="ped-plata"><b>'+plata(p.total)+'</b><small class="'+(p.cobrado?"si":"no")+'">'+(p.cobrado?"✓ cobrado":p.comprobante?"📎 comprobante a revisar":"sin cobrar")+'</small></span>'+
+      '<span class="ped-plata"><b>'+plata(p.total)+'</b><small class="'+(p.cobrado?"si":"no")+'">'+(p.cobrado?"✓ cobrado":p.comprobante&&!p.sena_ok?"📎 comprobante a revisar":p.sena_ok?"seña paga":"sin cobrar")+'</small></span>'+
       '<span class="estado e-'+p.estado+'">'+nombreEstado(p)+'</span><span class="ped-flecha" aria-hidden="true">▾</span></button>'+(ab?'<div class="ped-detalle">'+tarjeta(p)+'</div>':"")+'</div>'}
   function pintarPedidos(){var H=hoy();
     /* estados con su cantidad (respetando el día elegido) */
@@ -531,7 +537,7 @@ details .dos{margin-top:8px}
     if(es){if(es.dataset.estado==="cancelado"&&!confirm("¿Cancelar este pedido? Se liberan sus lugares."))return;
       abiertos[es.dataset.id]=1;cambiar(es.dataset.id,{estado:es.dataset.estado,cambio:new Date().toISOString()})}});
   $("ped-buscar").addEventListener("input",function(){buscar=this.value.trim();pintar()});
-  document.addEventListener("change",function(e){var c=e.target.closest("[data-cobro]");if(c)cambiar(c.dataset.cobro,{cobrado:c.checked})});
+  document.addEventListener("change",function(e){var c=e.target.closest("[data-cobro]");if(c)cambiar(c.dataset.cobro,{cobrado:c.checked});var sn=e.target.closest("[data-sena]");if(sn)cambiar(sn.dataset.sena,{sena_ok:sn.checked})});
   setInterval(function(){if(S&&listo&&!document.hidden)traer()},30000);
   document.addEventListener("visibilitychange",function(){if(S&&listo&&!document.hidden)traer()});
   /* arranca cuando ya cargó todo (también las pantallas de gestión, que van después en la página) */
@@ -1116,7 +1122,11 @@ details .dos{margin-top:8px}
 
   /* =================== AJUSTES =================== */
   var aj={},calTok=null;
-  function cargarAjustes(){return Promise.all([M.llamar("ajustes?select=clave,valor"),M.llamar("secretos?select=valor&clave=eq.calendario")]).then(function(r){aj={};r[0].forEach(function(x){aj[x.clave]=x.valor});calTok=(r[1][0]||{}).valor||null})}
+  var retiroDir="",cerrados=[];
+  function cargarAjustes(){var hoy=new Date().toLocaleDateString("en-CA",{timeZone:"America/Argentina/Buenos_Aires"});
+    return Promise.all([M.llamar("ajustes?select=clave,valor"),M.llamar("secretos?select=clave,valor&clave=in.(calendario,retiro_direccion)"),M.llamar("dias_entrega?select=fecha&abierto=eq.false&fecha=gte."+hoy+"&order=fecha")]).then(function(r){aj={__ok:1};r[0].forEach(function(x){aj[x.clave]=x.valor});
+      calTok=null;retiroDir="";r[1].forEach(function(x){if(x.clave==="calendario")calTok=x.valor;else retiroDir=x.valor});cerrados=r[2].map(function(x){return x.fecha})})}
+  function fechaLinda(f){var a=f.split("-"),d=new Date(+a[0],a[1]-1,+a[2]);return ["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"][d.getDay()]+" "+(+a[2])+"/"+(+a[1])}
   M.vistas.ajustes=function(el){if(!aj.__ok){aj.__ok=1;el.innerHTML='<p class="chica">Cargando…</p>';cargarAjustes().then(function(){forzar=true;M.vistas.ajustes(el)},function(){el.innerHTML='<p class="error">No se pudieron cargar los ajustes.</p>'});return}
     var v=function(k){return esc(typeof aj[k]==="string"?aj[k]:"")},wa=String(aj.whatsapp||"");
     var cal=calTok?"https://ikptgfyfqvgrhhemvzly.supabase.co/functions/v1/calendario?k="+calTok:"";
@@ -1129,6 +1139,18 @@ details .dos{margin-top:8px}
       '<div class="campo"><label>CBU o CVU</label><input class="g-in" name="cbu" inputmode="numeric" value="'+v("pago_cbu")+'" placeholder="22 números"></div>'+
       '<div class="campo"><label>Titular</label><input class="g-in" name="titular" value="'+v("pago_titular")+'"></div><div class="campo"><label>Banco o billetera</label><input class="g-in" name="banco" value="'+v("pago_banco")+'"></div>'+
       '<button class="boton" type="submit" style="grid-column:1/-1">Guardar datos de pago</button></form></div>'+
+      '<div class="tarjeta"><h2>Pedidos, envío y retiro</h2><p class="chica">Lo que la tienda le muestra y le cobra al cliente.</p>'+
+      '<form class="g-form" data-ajuste="venta" style="grid-template-columns:repeat(2,minmax(0,1fr))">'+
+      '<div class="campo"><label>Pedido mínimo (sándwiches)</label><input class="g-in" name="minimo" inputmode="numeric" value="'+esc(aj.minimo_sandwiches||12)+'"></div>'+
+      '<div class="campo"><label>Se pide hasta las (hs del día anterior)</label><input class="g-in" name="corte" inputmode="numeric" value="'+esc(aj.hora_corte||20)+'"></div>'+
+      '<div class="campo"><label>Envío en Vicente López ($)</label><input class="g-in" name="envio" inputmode="numeric" value="'+esc(aj.envio_vl==null?4000:aj.envio_vl)+'"></div>'+
+      '<div class="campo"><label>Seña si paga en efectivo (%)</label><input class="g-in" name="sena" inputmode="numeric" value="'+esc(aj.sena_pct==null?50:aj.sena_pct)+'"></div>'+
+      '<div class="campo" style="grid-column:1/-1"><label>Zona de retiro (la ve todo el mundo)</label><input class="g-in" name="zona" value="'+v("retiro_zona")+'" placeholder="Ej: Florida, Vicente López"></div>'+
+      '<div class="campo" style="grid-column:1/-1"><label>Dirección exacta (solo la ve quien hizo un pedido para retirar)</label><input class="g-in" name="dir" value="'+esc(retiroDir)+'"></div>'+
+      '<button class="boton" type="submit" style="grid-column:1/-1">Guardar</button></form></div>'+
+      '<div class="tarjeta"><h2>Días sin entregas</h2><p class="chica">Se entrega todos los días. Si algún día no podés, cerralo acá y no aparece en la tienda. Los pedidos que ya estaban para ese día siguen en pie.</p>'+
+      '<form class="g-form" data-ajuste="cerrar" style="grid-template-columns:minmax(0,1fr) auto"><div class="campo"><label>Día</label><input class="g-in" type="date" name="dia" required></div><button class="boton" type="submit">Cerrar ese día</button></form>'+
+      (cerrados.length?'<ul class="lista" style="margin-top:10px">'+cerrados.map(function(f){return '<li><span>'+fechaLinda(f)+' · cerrado</span><button type="button" class="mini" data-abrirdia="'+f+'">Volver a abrir</button></li>'}).join("")+'</ul>':'<p class="g-nota">No hay días cerrados.</p>')+'</div>'+
       '<div class="tarjeta ancho"><h2>📅 Tus entregas en el calendario</h2><p class="chica">Tus días de entrega aparecen solos en Google Calendar, con cada pedido, el cliente, el celular y si está cobrado. Se hace una sola vez.</p>'+
       (cal?'<div class="g-acc" style="margin-top:12px"><a class="boton" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/r?cid='+encodeURIComponent(cal.replace(/^https:/,"webcal:"))+'">Agregar a Google Calendar</a><button type="button" class="boton suave" data-copiarcal="'+esc(cal)+'">Copiar el enlace</button></div>'+
         '<p class="g-nota">Si el botón no anda: en Google Calendar (en la compu) tocá el + de "Otros calendarios" → "Desde URL" → pegá el enlace. Google lo actualiza solo, pero tarda unas horas en mostrar los cambios: para algo urgente, cada pedido tiene su botón "Agregar a mi Google Calendar". El enlace es privado: no lo compartas.</p>':'<p class="g-nota">No se encontró el enlace del calendario.</p>')+'</div></div>'};
@@ -1157,6 +1179,7 @@ details .dos{margin-top:8px}
     if((x=t.closest("[data-medida]"))){est.medida=x.dataset.medida;pintar();return}
     if((x=t.closest("[data-rk]"))){est.rk=x.dataset.rk;pintar();return}
     if((x=t.closest("[data-rkpor]"))){est.rkPor=x.dataset.rkpor;pintar();return}
+    if((x=t.closest("[data-abrirdia]"))){x.disabled=true;M.llamar("dias_entrega?fecha=eq."+x.dataset.abrirdia,{metodo:"PATCH",cuerpo:{abierto:true}}).then(function(){aj.__ok=0;forzar=true;M.pintar()},fallo);return}
     if((x=t.closest("[data-copiarcal]"))){try{navigator.clipboard.writeText(x.dataset.copiarcal).then(function(){x.textContent="¡Copiado!"})}catch(er){}return}
     if((x=t.closest("[data-defver]"))){est.defVer=x.dataset.defver;pintar();return}
     if((x=t.closest("[data-borracoment]"))){if(!confirm("¿Borrar este comentario?"))return;M.llamar("comentarios?id=eq."+x.dataset.borracoment,{metodo:"DELETE"}).then(recargar,fallo);return}
@@ -1183,6 +1206,12 @@ details .dos{margin-top:8px}
     if(f.dataset.ajuste==="pago"){var cbu=String(d.get("cbu")||"").replace(/\D/g,"");if(cbu&&cbu.length!==22){alert("El CBU o CVU tiene que tener 22 números.");return}if(b)b.disabled=true;
       Promise.all([["pago_alias",String(d.get("alias")||"").trim()],["pago_cbu",cbu],["pago_titular",String(d.get("titular")||"").trim()],["pago_banco",String(d.get("banco")||"").trim()]].map(function(x){
         return M.llamar("ajustes?clave=eq."+x[0],{metodo:"PATCH",cuerpo:{valor:x[1]}})})).then(function(){aj.__ok=0;forzar=true;M.pintar()},mal);return}
+    if(f.dataset.ajuste==="venta"){var mn=Math.round(numSimple(d.get("minimo"))),co=Math.round(numSimple(d.get("corte"))),en=Math.round(numSimple(d.get("envio"))),se=Math.round(numSimple(d.get("sena")));
+      if(!(mn>=1&&mn<=200)||!(co>=1&&co<=24)||!(en>=0)||!(se>=0&&se<=100)){alert("Revisá los números: mínimo entre 1 y 200, hora entre 1 y 24, seña entre 0 y 100 %.");return}if(b)b.disabled=true;
+      Promise.all([["minimo_sandwiches",mn],["hora_corte",co],["envio_vl",en],["sena_pct",se],["retiro_zona",String(d.get("zona")||"").trim()]].map(function(x){return M.llamar("ajustes?clave=eq."+x[0],{metodo:"PATCH",cuerpo:{valor:x[1]}})})
+        .concat([M.llamar("secretos?on_conflict=clave",{metodo:"POST",cuerpo:{clave:"retiro_direccion",valor:String(d.get("dir")||"").trim()},extra:{Prefer:"resolution=merge-duplicates"}})])).then(function(){aj.__ok=0;forzar=true;M.pintar()},mal);return}
+    if(f.dataset.ajuste==="cerrar"){var dia=String(d.get("dia")||"");if(!dia)return;if(b)b.disabled=true;
+      M.llamar("dias_entrega?on_conflict=fecha",{metodo:"POST",cuerpo:{fecha:dia,abierto:false},extra:{Prefer:"resolution=merge-duplicates"}}).then(function(){aj.__ok=0;forzar=true;M.pintar()},mal);return}
     if(f.dataset.consulta){var rt=String(d.get("r")||"").trim();if(b){b.disabled=true;b.textContent="Guardando…"}
       M.llamar("consultas?id=eq."+f.dataset.consulta,{metodo:"PATCH",cuerpo:{respuesta:rt||null,respondida:rt?new Date().toISOString():null,quien:quien()}}).then(recargar,mal);return}
     if(f.hasAttribute("data-coment")){var tx=String(d.get("texto")||"").trim();if(!tx){alert("Escribí algo antes de guardar.");return}if(b)b.disabled=true;

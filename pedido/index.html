@@ -95,6 +95,7 @@ h1,h2{font-family:var(--display);margin:0;line-height:1.08}
       <h2 style="font-size:18px;margin-bottom:8px">Lo que pediste</h2>
       <ul class="lista" id="items"></ul>
       <div class="total"><span id="pago"></span><span id="total"></span></div>
+      <p class="chica" id="retiro" style="margin-top:10px" hidden></p>
     </div>
     <div class="tarjeta" id="pagar" hidden>
       <h2 style="font-size:18px;margin-bottom:8px" id="pagar-t">Pagá por transferencia</h2>
@@ -159,17 +160,22 @@ h1,h2{font-family:var(--display);margin:0;line-height:1.08}
     nombres.forEach(function(n,k){h+='<li class="'+(i<0?"":k<i||p.estado==="entregado"?"hecho":k===i?"actual":"")+'">'+n+"</li>"});
     $("pasos").innerHTML=h;$("pasos").parentNode.hidden=p.estado==="cancelado";
     $("items").textContent="";(p.items||[]).forEach(function(it){var li=document.createElement("li");li.textContent=it.c+" × "+it.n;$("items").appendChild(li)});
+    if(envio){var le=document.createElement("li");le.textContent=p.zona==="vl"?"Envío a Vicente López · $"+(p.envio||0).toLocaleString("es-AR"):"Envío: el costo te lo pasamos por WhatsApp";$("items").appendChild(le)}
+    $("retiro").hidden=!p.retiro;if(p.retiro)$("retiro").textContent="📍 Lo retirás en "+p.retiro;
     $("total").textContent="$"+p.total.toLocaleString("es-AR");
     $("pago").textContent=p.cobrado?"Total · ya pagado":"Total · "+(p.pago==="efectivo"?"en efectivo":"por transferencia");
     var w=String(p.whatsapp||"").replace(/\D/g,"");$("wa").hidden=!w;
     if(w)$("wa").href="https://wa.me/"+w+"?text="+encodeURIComponent("Hola! Te escribo por mi pedido N° "+p.numero);
     /* pago por transferencia: datos, comprobante y confirmación */
     var tr=p.transferencia||{},hay=tr.alias||tr.cbu,pg=$("pagar");DATOS_PAGO=tr;
-    pg.hidden=!(p.pago==="transferencia"&&p.estado!=="cancelado"&&(hay||p.cobrado));pg.classList.toggle("pagado",!!p.cobrado);
-    $("pagar-t").textContent=p.cobrado?"✓ Pago confirmado":"Transferí $"+p.total.toLocaleString("es-AR");
-    $("pagar-datos").hidden=!!(p.cobrado||p.comprobante);
+    /* en efectivo se adelanta una seña por transferencia */
+    var sena=p.pago==="efectivo"&&p.sena>0,listo=p.cobrado||(sena&&p.sena_ok);
+    pg.hidden=!((p.pago==="transferencia"||sena)&&p.estado!=="cancelado"&&(hay||listo));pg.classList.toggle("pagado",!!listo);
+    $("pagar-t").textContent=p.cobrado?"✓ Pago confirmado":sena?(p.sena_ok?"✓ Seña confirmada":"Seña para confirmar: transferí $"+p.sena.toLocaleString("es-AR")):"Transferí $"+p.total.toLocaleString("es-AR");
+    if(sena&&!p.cobrado)$("pago").textContent="Total · "+(p.sena_ok?"seña paga, el resto ($"+(p.total-p.sena).toLocaleString("es-AR")+") en efectivo":"en efectivo, con seña");
+    $("pagar-datos").hidden=!!(listo||p.comprobante);
     $("p-alias").textContent=tr.alias||"—";$("p-cbu").textContent=tr.cbu||"—";$("p-titular").textContent=[tr.titular,tr.banco].filter(Boolean).join(" · ");
-    if(!$("p-aviso").dataset.fijo)$("p-aviso").textContent=p.cobrado?"Ya recibimos tu pago. ¡Gracias!":p.comprobante?"✓ Recibimos tu comprobante. Te avisamos cuando confirmemos el pago.":"";
+    if(!$("p-aviso").dataset.fijo)$("p-aviso").textContent=p.cobrado?"Ya recibimos tu pago. ¡Gracias!":sena&&p.sena_ok?"Ya recibimos la seña. El resto lo pagás en efectivo al recibir.":p.comprobante?"✓ Recibimos tu comprobante. Te avisamos cuando confirmemos el pago.":"";
     pintarMapa(p.reparto);
     clearTimeout(reloj);
     if(p.estado!=="entregado"&&p.estado!=="cancelado")reloj=setTimeout(buscar,p.estado==="en_camino"?10000:30000)}
