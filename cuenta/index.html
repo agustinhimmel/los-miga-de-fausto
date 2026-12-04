@@ -230,7 +230,7 @@ details .dos{margin-top:8px}
     <p class="error" id="falla" hidden></p>
     <section id="v-inicio"></section>
     <section id="v-pedidos" hidden>
-      <div class="ped-cab"><h2>Pedidos</h2><input class="ped-buscar" id="ped-buscar" type="search" placeholder="Buscar por nombre, celular o N°" aria-label="Buscar pedido"></div>
+      <div class="ped-cab"><h2>Pedidos</h2><button type="button" class="boton boton-cargar" data-ir="cargar">＋ Cargar pedido</button><input class="ped-buscar" id="ped-buscar" type="search" placeholder="Buscar por nombre, celular o N°" aria-label="Buscar pedido"></div>
       <div class="estados" id="ped-estados"></div>
       <div class="ped-dias" id="ped-dias"></div>
       <p class="chica ped-resumen" id="ped-resumen"></p>
@@ -381,7 +381,7 @@ details .dos{margin-top:8px}
     return p.nombre.toLowerCase().indexOf(q)>=0||(d&&(String(p.telefono).replace(/\D/g,"").indexOf(d)>=0||String(p.numero)===d))}
   function filaPedido(p){var ab=!!abiertos[p.id],t=p.sandwiches+" sándw.";
     return '<div class="ped'+(ab?" abierto":"")+(p.estado==="entregado"||p.estado==="cancelado"?" apagado":"")+'"><button type="button" class="ped-fila" data-abrir="'+p.id+'" aria-expanded="'+ab+'">'+
-      '<span class="ped-n">N° '+p.numero+'</span><span class="ped-quien"><b>'+esc(p.nombre)+'</b><small>'+fechaCorta(p.fecha_entrega)+" · "+(p.entrega==="envio"?"Envío":"Retira")+" · "+t+'</small></span>'+
+      '<span class="ped-n">N° '+p.numero+'</span><span class="ped-quien"><b>'+esc(p.nombre)+'</b><small>'+fechaCorta(p.fecha_entrega)+" · "+(p.entrega==="envio"?"Envío":"Retira")+" · "+t+(p.origen==="manual"?" · ✍ a mano":"")+'</small></span>'+
       '<span class="ped-plata"><b>'+plata(p.total)+'</b><small class="'+(p.cobrado?"si":"no")+'">'+(p.cobrado?"✓ cobrado":p.comprobante&&!p.sena_ok?"📎 comprobante a revisar":p.sena_ok?"seña paga":"sin cobrar")+'</small></span>'+
       '<span class="estado e-'+p.estado+'">'+nombreEstado(p)+'</span><span class="ped-flecha" aria-hidden="true">▾</span></button>'+(ab?'<div class="ped-detalle">'+tarjeta(p)+'</div>':"")+'</div>'}
   function pintarPedidos(){var H=hoy();
@@ -864,7 +864,7 @@ details .dos{margin-top:8px}
   M.vistas.inicio=function(el){var H=M.hoy(),ped=M.datos().pedidos,vivos=ped.filter(function(p){return p.estado!=="cancelado"}),dias=M.datos().dias;
     var nuevos=ped.filter(function(p){return p.estado==="nuevo"}).length,hoyEnt=vivos.filter(function(p){return p.fecha_entrega===H&&p.estado!=="entregado"}).length;
     var mes=enRango(vivos,H.slice(0,8)+"01",H),rm=resumen(mes),porCobrar=vivos.filter(function(p){return !p.cobrado}).reduce(function(a,p){return a+p.total},0);
-    var h='<div class="g-titulo"><div><h2>Hola 👋</h2><p class="chica">'+new Date().toLocaleDateString("es-AR",{weekday:"long",day:"numeric",month:"long"})+'</p></div></div><div class="kpis">'+
+    var h='<div class="g-titulo"><div><h2>Hola 👋</h2><p class="chica">'+new Date().toLocaleDateString("es-AR",{weekday:"long",day:"numeric",month:"long"})+'</p></div><button type="button" class="boton boton-cargar" data-ir="cargar">＋ Cargar un pedido</button></div><div class="kpis">'+
       kpi("Para confirmar",nuevos,nuevos?"Tocá para verlos":"Estás al día",nuevos?"alerta":"")+kpi("Entregas de hoy",hoyEnt,hoyEnt?"pendientes":"nada pendiente")+
       kpi("Ventas del mes",plata(rm.total),rm.n+(rm.n===1?" pedido":" pedidos"))+kpi("Ganancia estimada",plata(rm.ganancia),rm.margen==null?"cargá costos para verla":"margen "+pct(rm.margen),"k-deja")+
       kpi("Falta cobrar",plata(porCobrar),"de pedidos sin marcar cobrado")+'</div>';
@@ -1238,6 +1238,100 @@ details .dos{margin-top:8px}
       else{o.es_preparacion=!!d.get("prep");M.llamar("insumos",{cuerpo:o}).then(function(r){var nuevo=r&&r[0];
         /* recién creado: si es algo que se compra, abre directo "Anotar compra" con ese insumo */
         if(nuevo&&!nuevo.es_preparacion){est.form="compra";est.insumo=nuevo.id;return recargar()}return hecho()},mal)}}});
+})();
+</script>
+<!-- Cargar un pedido a mano (comandera): para quien pide por teléfono, WhatsApp o en persona -->
+<style>
+.cm{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.cm .tarjeta h2{font-size:18px;margin:0 0 10px}
+.cm-elige{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.cm-elige button{border:1.5px solid var(--linea);background:var(--papel);color:var(--tinta);border-radius:12px;padding:10px 14px;font-weight:700;font-size:14px;cursor:pointer}
+.cm-elige button[aria-pressed="true"]{background:var(--tinta);color:var(--pan);border-color:var(--tinta)}
+.cm-elige input[type=date]{border:1.5px solid var(--linea);background:var(--pan);color:var(--tinta);border-radius:12px;padding:8px 10px;font:inherit}
+.cm .campo input,.cm .campo textarea{border:1px solid var(--linea);background:var(--pan);color:var(--tinta);border-radius:12px;padding:12px;width:100%;font:inherit}
+.cm-dos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.cm-cat{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--tinta2);margin:14px 0 4px}
+.cm-cat:first-child{margin-top:0}
+.cm-fila{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--linea)}
+.cm-fila.con{background:var(--verde-suave);margin:0 -10px;padding:8px 10px;border-radius:10px;border-top-color:transparent}
+.cm-fila b{display:block;font-size:15px}.cm-fila small{color:var(--tinta2)}
+.cm-paso{display:flex;align-items:center;gap:6px}
+.cm-paso button{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--tinta);background:var(--papel);color:var(--tinta);font-size:22px;font-weight:700;line-height:1;cursor:pointer}
+.cm-paso button.mas{background:var(--rojo);border-color:var(--rojo);color:#fff}
+.cm-paso output{min-width:26px;text-align:center;font-weight:800;font-size:17px;font-variant-numeric:tabular-nums}
+.cm-res{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:6px;font-size:14px}
+.cm-res li{display:flex;justify-content:space-between;gap:10px}
+.cm-res li.tot{font-size:20px;font-weight:800;border-top:1px solid var(--linea);padding-top:8px}
+.cm-ok{background:var(--verde-suave);color:var(--verde);border-radius:14px;padding:14px;font-weight:700}
+.cm-tilde{display:flex;gap:10px;align-items:center;font-weight:700;margin:6px 0 12px}
+.cm-tilde input{width:22px;height:22px}
+.boton-cargar{display:inline-flex;align-items:center;gap:6px;width:auto;padding:10px 16px}
+@media (min-width:900px){.cm{grid-template-columns:minmax(0,1.4fr) minmax(320px,1fr);align-items:start}.cm-lado{position:sticky;top:16px;display:grid;gap:14px}}
+</style>
+<script>
+(function(){
+  var M=window.MIGA;if(!M)return;var $=M.$,esc=M.esc,plata=M.plata;
+  var ESC=[{desde:12,pct:5},{desde:24,pct:10}],ENVIO=4000,ajustesOk=false,enviando=false,hecho=null;
+  var CAT=[["clasicos","Clásicos"],["especiales","Especiales"],["combos","Combos"],["picadas","Picadas"],["bebidas","Bebidas"]];
+  var cm=nuevo();
+  function nuevo(){return {nombre:"",tel:"",dia:M.masDias(M.hoy(),1),entrega:"retiro",zona:"vl",dir:"",envio:"",pago:"transferencia",cobrado:false,ajuste:"",acl:"",q:{}}}
+  function precio(p){var h=M.hoy();return p.promo_pct&&(!p.promo_hasta||p.promo_hasta>=h)?Math.round(p.precio*(100-p.promo_pct)/100/100)*100:p.precio}
+  function activos(){var P=M.datos().productos;return Object.keys(P).map(function(k){return P[k]}).filter(function(p){return p.activo}).sort(function(a,b){return a.orden-b.orden})}
+  function cuenta(){var P=M.datos().productos,s=0,sb=0,resto=0,sand=0;
+    Object.keys(cm.q).forEach(function(id){var c=cm.q[id],p=P[id];if(!c||!p)return;var v=precio(p)*c;sand+=c*p.sandwiches;if(p.tipo==="gusto"){s+=c;sb+=v}else resto+=v});
+    var pct=0;ESC.forEach(function(e){if(s>=e.desde&&e.pct>pct)pct=e.pct});var desc=Math.round(sb*pct/100);
+    var env=cm.entrega==="envio"?(cm.envio===""?(cm.zona==="vl"?ENVIO:0):Math.max(0,+cm.envio||0)):0,aj=Math.max(0,+cm.ajuste||0);
+    var bruto=sb+resto;return {sand:sand,bruto:bruto,pct:pct,desc:desc,env:env,aj:aj,total:Math.max(0,bruto-desc+env-aj),hay:bruto>0}}
+  function cargarAjustes(){if(ajustesOk)return;ajustesOk=true;M.llamar("ajustes?select=clave,valor&clave=in.(descuento_sueltos,envio_vl)").then(function(r){
+    r.forEach(function(x){if(x.clave==="descuento_sueltos"&&x.valor&&x.valor.length!==undefined)ESC=x.valor;if(x.clave==="envio_vl")ENVIO=+x.valor||0});M.pintar()},function(){ajustesOk=false})}
+  function elige(campo,ops){return '<div class="cm-elige">'+ops.map(function(o){return '<button type="button" data-cm="'+campo+'" data-v="'+o[0]+'" aria-pressed="'+(cm[campo]===o[0])+'">'+o[1]+'</button>'}).join("")+'</div>'}
+  function render(el){cargarAjustes();var x=cuenta(),H=M.hoy(),m1=M.masDias(H,1),m2=M.masDias(H,2);
+    var h='<div class="g-titulo"><div><h2>Cargar un pedido</h2><p class="chica">Para quien te pide por teléfono, por WhatsApp o en persona. Queda registrado como cualquier pedido de la web, ya confirmado.</p></div>'+
+      '<button type="button" class="boton suave boton-cargar" data-ir="pedidos">← Volver a Pedidos</button></div>';
+    if(hecho)h+='<div class="cm-ok" style="margin-bottom:14px">✓ Pedido N° '+hecho.numero+' cargado: '+plata(hecho.total)+'. <button type="button" class="boton suave boton-cargar" data-ir="pedidos" style="margin-left:8px">Verlo en Pedidos</button></div>';
+    h+='<div class="cm"><div style="display:grid;gap:14px">';
+    h+='<div class="tarjeta"><h2>1. Cliente</h2><div class="cm-dos"><div class="campo"><label for="cm-nombre">Nombre y apellido</label><input id="cm-nombre" data-cmi="nombre" autocomplete="off" value="'+esc(cm.nombre)+'" placeholder="Ej: Rosa Gómez"></div>'+
+      '<div class="campo"><label for="cm-tel">Celular (si tiene)</label><input id="cm-tel" data-cmi="tel" inputmode="tel" autocomplete="off" value="'+esc(cm.tel)+'" placeholder="Ej: 11 5555 5555"></div></div></div>';
+    h+='<div class="tarjeta"><h2>2. ¿Para cuándo y cómo?</h2><div class="cm-elige">'+[[H,"Hoy"],[m1,"Mañana"],[m2,M.fechaCorta(m2)]].map(function(o){return '<button type="button" data-cm="dia" data-v="'+o[0]+'" aria-pressed="'+(cm.dia===o[0])+'">'+o[1]+'</button>'}).join("")+
+      '<input type="date" data-cmi="dia" value="'+esc(cm.dia)+'" aria-label="Otro día"></div><p class="chica" style="margin:0 0 10px">Entrega: '+M.fechaCorta(cm.dia)+'</p>'+
+      elige("entrega",[["retiro","Retira"],["envio","Envío"]]);
+    if(cm.entrega==="envio")h+=elige("zona",[["vl","Vicente López"],["otra","Otra zona"]])+'<div class="cm-dos"><div class="campo"><label for="cm-dir">Dirección</label><input id="cm-dir" data-cmi="dir" autocomplete="off" value="'+esc(cm.dir)+'" placeholder="Calle, número y barrio"></div>'+
+      '<div class="campo"><label for="cm-env">Costo del envío ($)</label><input id="cm-env" data-cmi="envio" inputmode="numeric" value="'+esc(cm.envio)+'" placeholder="'+(cm.zona==="vl"?ENVIO:"Ej: 6000")+'"></div></div>';
+    h+='</div><div class="tarjeta"><h2>3. ¿Qué lleva?</h2>';
+    var lista=activos();CAT.forEach(function(c){var ps=lista.filter(function(p){return p.pestana===c[0]});if(!ps.length)return;
+      h+='<p class="cm-cat">'+c[1]+'</p>'+ps.map(function(p){var n=cm.q[p.id]||0;return '<div class="cm-fila'+(n?" con":"")+'"><div><b>'+esc(p.nombre)+'</b><small>'+plata(precio(p))+(p.tipo==="combo"?" · "+p.sandwiches+" sándw.":"")+'</small></div>'+
+        '<div class="cm-paso">'+(n?'<button type="button" data-cmq="'+esc(p.id)+'" data-d="-1" aria-label="Sacar uno de '+esc(p.nombre)+'">−</button><output>'+n+'</output>':"")+'<button type="button" class="mas" data-cmq="'+esc(p.id)+'" data-d="1" aria-label="Sumar '+esc(p.nombre)+'">+</button></div></div>'}).join("")});
+    h+='</div></div><div class="cm-lado"><div class="tarjeta"><h2>4. Cuenta y pago</h2><ul class="cm-res">';
+    Object.keys(cm.q).forEach(function(id){var p=M.datos().productos[id],c=cm.q[id];if(p&&c)h+='<li><span>'+c+' × '+esc(p.nombre)+'</span><span>'+plata(c*precio(p))+'</span></li>'});
+    if(!x.hay)h+='<li><span class="chica">Todavía no sumaste nada.</span></li>';
+    if(x.desc)h+='<li><span>Descuento '+x.pct+'% en sueltos</span><span>−'+plata(x.desc)+'</span></li>';
+    if(cm.entrega==="envio")h+='<li><span>Envío</span><span>'+(x.env?plata(x.env):"—")+'</span></li>';
+    if(x.aj)h+='<li><span>Descuento extra</span><span>−'+plata(x.aj)+'</span></li>';
+    h+='<li class="tot"><span>Total'+(x.sand?' · '+x.sand+' sándw.':'')+'</span><span>'+plata(x.total)+'</span></li></ul>'+
+      '<div class="campo"><label for="cm-aj">Descuento extra ($, opcional)</label><input id="cm-aj" data-cmi="ajuste" inputmode="numeric" value="'+esc(cm.ajuste)+'" placeholder="0"></div>'+
+      elige("pago",[["transferencia","Transferencia"],["efectivo","Efectivo"]])+
+      '<label class="cm-tilde"><input type="checkbox" data-cmc="cobrado"'+(cm.cobrado?" checked":"")+'>Ya me pagó</label>'+
+      '<div class="campo"><label for="cm-acl">Aclaraciones (opcional)</label><textarea id="cm-acl" data-cmi="acl" rows="2" placeholder="Ej: sin tomate en la mitad">'+esc(cm.acl)+'</textarea></div>'+
+      '<p class="error" id="cm-error" hidden></p><button type="button" class="boton" data-cmenviar="1"'+(enviando?" disabled":"")+'>'+(enviando?"Cargando…":"Cargar pedido"+(x.hay?" · "+plata(x.total):""))+'</button></div></div></div>';
+    el.innerHTML=h}
+  M.vistas.cargar=function(el){var a=document.activeElement;if(a&&el.contains(a)&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&a.type!=="checkbox")return;render(el)};
+  function repintar(){render($("v-extra"))}
+  document.addEventListener("input",function(e){var t=e.target.closest("[data-cmi]");if(!t)return;cm[t.dataset.cmi]=t.value;
+    if(t.dataset.cmi==="dia"||t.dataset.cmi==="envio"||t.dataset.cmi==="ajuste"){var y=window.scrollY,id=t.id;repintar();window.scrollTo(0,y);if(id&&t.type!=="date"){var n=$(id);if(n){n.focus();try{n.setSelectionRange(n.value.length,n.value.length)}catch(er){}}}}});
+  document.addEventListener("change",function(e){var t=e.target.closest("[data-cmc]");if(t){cm[t.dataset.cmc]=t.checked}});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest("[data-cm]"),q=e.target.closest("[data-cmq]"),env=e.target.closest("[data-cmenviar]");
+    if(b){cm[b.dataset.cm]=b.dataset.v;if(b.dataset.cm==="zona")cm.envio="";hecho=null;var y=window.scrollY;repintar();window.scrollTo(0,y);return}
+    if(q){var id=q.dataset.cmq,n=Math.max(0,Math.min(500,(cm.q[id]||0)+(+q.dataset.d)));if(n)cm.q[id]=n;else delete cm.q[id];hecho=null;var y2=window.scrollY;repintar();window.scrollTo(0,y2);return}
+    if(env&&!enviando){var x=cuenta(),err="";
+      if(cm.nombre.trim().length<2)err="Falta el nombre del cliente.";else if(!x.hay)err="Sumá al menos un producto.";else if(cm.entrega==="envio"&&cm.dir.trim().length<5)err="Falta la dirección del envío.";else if(!cm.dia)err="Elegí el día.";
+      if(err){var er=$("cm-error");er.hidden=false;er.textContent=err;return}
+      var items=Object.keys(cm.q).map(function(id){return {id:id,c:cm.q[id]}});
+      enviando=true;repintar();
+      M.llamar("rpc/crear_pedido_manual",{cuerpo:{p:{fecha:cm.dia,nombre:cm.nombre.trim(),telefono:cm.tel.trim(),entrega:cm.entrega,zona:cm.zona,direccion:cm.dir.trim(),
+        envio:cm.entrega==="envio"?String(x.env):"",ajuste:String(x.aj),pago:cm.pago,cobrado:cm.cobrado,aclaracion:cm.acl.trim(),items:items}}})
+        .then(function(r){enviando=false;hecho=r;cm=nuevo();return M.traer()},function(er){enviando=false;repintar();var el=$("cm-error");el.hidden=false;el.textContent=er&&er.dicho?er.dicho:"No se pudo cargar. Revisá la conexión y probá de nuevo."})
+        .then(function(){window.scrollTo(0,0);repintar()})}});
 })();
 </script>
 

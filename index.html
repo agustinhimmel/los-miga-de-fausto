@@ -596,19 +596,6 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
         <div class="panel" id="panel-bebidas" hidden><p class="pista">Salen bien frías.</p><div class="combos" id="lista-bebidas"></div><p class="aviso18">Las bebidas con alcohol se venden solo a mayores de 18 años.</p></div>
       </section>
 
-      <section class="club" id="sec-puntos" aria-label="Puntos">
-        <h3><span aria-hidden="true">★</span> Puntos Fausto</h3>
-        <p>Cada $100 que comprás suma 1 punto. Los puntos se cambian por combos.</p>
-        <div id="club-invitado">
-          <ul class="canjes" id="canjes-a"></ul>
-        </div>
-        <div id="club-socio" hidden>
-          <div class="club-barra"><i id="club-tengo"></i><i id="club-sumo"></i></div>
-          <div class="club-escala"><span>0</span><span id="club-meta"></span></div>
-          <p class="fuerte" id="club-texto" style="margin-top:8px"></p>
-        </div>
-        <button type="button" class="club-btn" id="club-btn"></button>
-      </section>
 
       <p class="pie">Se hacen por encargo, de a pocas bandejas por día.</p>
 
@@ -680,13 +667,8 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
     <div id="vista-cuenta" class="pantalla" hidden>
       <button class="volver" type="button" data-ver="menu">← Volver a la tienda</button>
       <form id="registro" novalidate style="display:grid;gap:16px">
-        <h2>Registrate y sumá puntos</h2>
-        <ul class="beneficios">
-          <li><b>200 puntos de regalo</b> por registrarte.</li>
-          <li><b>1 punto cada $100</b> en cada pedido.</li>
-          <li><b>Cambiás los puntos por combos.</b></li>
-          <li>Ves tus pedidos y repetís uno con un toque.</li>
-        </ul>
+        <h2>Creá tu cuenta</h2>
+        <p class="chica">Así no tenés que escribir tus datos en cada pedido.</p>
         <div class="campo"><label for="reg-nombre">Tu nombre</label><input id="reg-nombre" autocomplete="name" placeholder="Ej: Carla"></div>
         <div class="campo"><label for="reg-mail">Tu mail</label><input id="reg-mail" type="email" inputmode="email" autocomplete="email" placeholder="Ej: carla@gmail.com"></div>
         <div class="campo"><label for="reg-cel">Tu celular (opcional)</label><input id="reg-cel" inputmode="tel" autocomplete="tel" placeholder="Ej: 11 5555 5555"></div>
@@ -698,11 +680,7 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
       <div id="socio" hidden style="display:grid;gap:16px">
         <h2 id="socio-hola"></h2>
         <p class="chica" id="socio-mail"></p>
-        <div class="puntos"><span>Tus puntos</span><b id="socio-puntos"></b><small id="socio-falta"></small></div>
-        <h3>Cambiá tus puntos</h3>
-        <ul class="premios" id="premios"></ul>
-        <h3>Tus pedidos</h3>
-        <p class="chica">Todavía no hiciste pedidos. Cuando hagas el primero, lo vas a ver acá y lo vas a poder repetir.</p>
+        <p class="chica">Con la sesión iniciada, tu nombre y tu celular se completan solos en cada pedido.</p>
         <a class="secundario" id="ir-panel" href="panel/" hidden style="display:block;text-align:center;text-decoration:none;color:inherit">Ir al panel del negocio</a>
         <button class="secundario" type="button" id="salir">Cerrar sesión</button>
       </div>
@@ -939,7 +917,7 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
     $("barra-total").textContent=plata(x.total);
     $("barra-nota").textContent=pasa?"Para el "+d.c+" quedan "+lugar+" lugares. Sacá "+(x.sandwiches-lugar)+" o cambiá el día.":
       poco?"Te faltan "+(MINIMO-x.sandwiches)+" sándwiches para el mínimo de "+minTxt()+".":
-      "Para el "+d.c+(x.ahorro?" · ahorrás "+plata(x.ahorro):"")+" · ★ "+x.puntos+" puntos";
+      "Para el "+d.c+(x.ahorro?" · ahorrás "+plata(x.ahorro):"");
     var caida=BASE&&!conectada;
     if(caida)$("barra-nota").textContent=cargando?"Buscando los lugares…":"No pudimos conectar. Recargá la página.";
     $("barra-nota").classList.toggle("alerta",pasa||poco||(caida&&!cargando));
@@ -988,7 +966,7 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
     h+='<li class="total"'+d()+'><span>Total</span><span>'+plata(x.total+e.n)+"</span></li>";
     pintarPago(x.total+e.n);
     $("ticket-dia").textContent=dia().c; $("resumen").innerHTML=h;
-    $("ticket-pie").textContent=(x.ahorro?"Ahorrás "+plata(x.ahorro)+" · ":"")+"★ sumás "+x.puntos+" puntos";
+    $("ticket-pie").textContent=x.ahorro?"Ahorrás "+plata(x.ahorro):"¡Gracias por tu pedido!";
     if(socio){if(!$("nombre").value)$("nombre").value=socio.nombre;if(!$("telefono").value)$("telefono").value=socio.cel}}
   function listaTexto(){var x=cuenta(),l=[],e=envio();
     renglones().forEach(function(r){l.push(r.t?"\n"+r.t.toUpperCase():"• "+r.a)});
@@ -1007,32 +985,12 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
 
   /* ---- puntos y cuenta ---- */
   function proximo(p){for(var i=0;i<CANJES.length;i++)if(CANJES[i].pts>p)return CANJES[i];return null}
-  function pintarClub(x){
-    $("abrir-cuenta").innerHTML=socio?"<b>★ "+socio.puntos.toLocaleString("es-AR")+" puntos</b> · Mi cuenta":"<b>★</b> Registrate y sumá puntos";
-    $("club-invitado").hidden=!!socio; $("club-socio").hidden=!socio;
-    var li="";CANJES.forEach(function(c){li+="<li><span>"+c.n+"</span><b>"+c.pts.toLocaleString("es-AR")+" pts</b></li>"});
-    $("canjes-a").innerHTML=li;
-    if(!socio){$("club-btn").textContent=x.puntos?"Registrate y sumá "+x.puntos+" puntos con este pedido":"Registrate y llevate 200 puntos";return}
-    var pr=proximo(socio.puntos)||CANJES[CANJES.length-1],llego=socio.puntos+x.puntos;
-    $("club-tengo").style.width=Math.min(100,100*socio.puntos/pr.pts)+"%";
-    $("club-sumo").style.width=Math.max(0,Math.min(100-100*socio.puntos/pr.pts,100*x.puntos/pr.pts))+"%";
-    $("club-meta").textContent=pr.pts.toLocaleString("es-AR")+" ★ "+pr.n;
-    var nro=function(v){return v.toLocaleString("es-AR")};
-    $("club-texto").textContent=x.puntos===0?"Tenés "+nro(socio.puntos)+" puntos. Te faltan "+nro(pr.pts-socio.puntos)+" para una "+pr.n.toLowerCase()+".":
-      llego>=pr.pts?"Con este pedido llegás a "+nro(llego)+" puntos: ¡ya podés cambiarlos por una "+pr.n.toLowerCase()+"!":
-      "Tenés "+nro(socio.puntos)+" y con este pedido sumás "+nro(x.puntos)+". Te faltan "+nro(pr.pts-llego)+" para una "+pr.n.toLowerCase()+".";
-    $("club-btn").textContent="Ver mis puntos y canjes";
-  }
+  /* los puntos se sacaron hasta tenerlos bien pensados (Agustín, 04/12): solo queda la cuenta */
+  function pintarClub(x){$("abrir-cuenta").innerHTML=socio?"Mi cuenta":"Entrar o registrarme"}
   function pintarCuenta(){
     $("registro").hidden=!!socio; $("socio").hidden=!socio; if(!socio)return;
     $("socio-hola").textContent="Hola, "+socio.nombre;
-    $("socio-mail").textContent=socio.real?socio.mail:socio.mail+(socio.ofertas?" · recibís ofertas por mail":" · no recibís ofertas");
-    $("socio-puntos").textContent=socio.puntos.toLocaleString("es-AR");
-    var pr=proximo(socio.puntos);
-    $("socio-falta").textContent=pr?"Te faltan "+(pr.pts-socio.puntos).toLocaleString("es-AR")+" para una "+pr.n.toLowerCase()+".":"Ya podés cambiar cualquier combo.";
-    var h="";CANJES.forEach(function(c){var ok=socio.puntos>=c.pts;
-      h+="<li><b>"+c.n+"</b><small>"+c.pts.toLocaleString("es-AR")+" puntos"+(ok?"":" · te faltan "+(c.pts-socio.puntos).toLocaleString("es-AR"))+'</small><button type="button" class="secundario"'+(ok?"":" disabled")+">Canjear</button></li>"});
-    $("premios").innerHTML=h;
+    $("socio-mail").textContent=socio.mail;
   }
 
   function ver(v){vista=v;["menu","producto","pedido","listo","cuenta"].forEach(function(k){$("vista-"+k).hidden=(k!==v)});
@@ -1143,17 +1101,16 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
     sesionViva().then(function(s){if(!s){socio=null;pintarCuenta();refrescar();return}
       var h={apikey:BASE.clave,Authorization:"Bearer "+s.a,"Content-Type":"application/json"};
       return fetch(BASE.url+"/auth/v1/user",{headers:h}).then(function(r){return r.ok?r.json():null}).then(function(u){if(!u)return;
-        var d=u.user_metadata||{};socio={nombre:String(d.nombre||"").slice(0,40)||"vos",apellido:String(d.apellido||"").slice(0,40),mail:String(u.email||""),cel:String(d.celular||"").slice(0,30),real:true,puntos:200};
+        var d=u.user_metadata||{};socio={nombre:String(d.nombre||"").slice(0,40)||"vos",apellido:String(d.apellido||"").slice(0,40),mail:String(u.email||""),cel:String(d.celular||"").slice(0,30),real:true,puntos:0};
         pintarCuenta();refrescar();
         if(llega){$("bienvenida").hidden=false;$("bienvenida").textContent="¡Listo, "+socio.nombre+"! Tu cuenta ya está activa. Armá tu pedido cuando quieras."}
         fetch(BASE.url+"/rest/v1/rpc/es_dueno",{method:"POST",headers:h,body:"{}"}).then(function(r){return r.ok?r.json():false}).then(function(ok){$("ir-panel").hidden=!ok}).catch(function(){})})}).catch(function(){})}
   cargarSocio();
   $("abrir-cuenta").addEventListener("click",abrirCuenta);
-  $("club-btn").addEventListener("click",abrirCuenta);
   $("registro").addEventListener("submit",function(e){e.preventDefault();var n=$("reg-nombre").value.trim(),m=$("reg-mail").value.trim(),c=$("reg-cel").value.trim(),falta="";
     if(!n)falta="Falta tu nombre.";else if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m))falta="Revisá tu mail: tiene que ser como nombre@gmail.com.";
     $("reg-error").hidden=!falta;$("reg-error").textContent=falta;if(falta)return;
-    socio={nombre:n.slice(0,40),mail:m.slice(0,80),cel:c.slice(0,20),ofertas:$("reg-ofertas").checked,puntos:200};try{localStorage.setItem("miga-socio",JSON.stringify(socio))}catch(x){}
+    socio={nombre:n.slice(0,40),mail:m.slice(0,80),cel:c.slice(0,20),ofertas:$("reg-ofertas").checked,puntos:0};try{localStorage.setItem("miga-socio",JSON.stringify(socio))}catch(x){}
     pintarCuenta();refrescar()});
   $("salir").addEventListener("click",function(){
     if(BASE&&SES){try{fetch(BASE.url+"/auth/v1/logout",{method:"POST",headers:{apikey:BASE.clave,Authorization:"Bearer "+SES.a}}).catch(function(){})}catch(x){}
