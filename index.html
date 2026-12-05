@@ -293,6 +293,21 @@ button{cursor:pointer}
 .combo .tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:4px}
 .combo .tags .tag{margin:0}
 .prod-sub:empty{display:none}
+.hoja{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.hoja[hidden]{display:none}
+.hoja-fondo{position:absolute;inset:0;background:rgba(20,6,8,.55)}
+.hoja-caja{position:relative;width:100%;max-width:480px;max-height:82vh;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:8px;background:var(--papel);color:var(--tinta);border-radius:24px 24px 0 0;padding:20px 16px calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 30px rgba(0,0,0,.3);animation:subir .22s ease-out}
+@keyframes subir{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.hoja-caja h3{font-family:var(--display);font-size:22px;margin:0}
+.hoja-lista{overflow-y:auto;display:grid;gap:8px;margin:6px -4px 4px;padding:2px 4px}
+.hoja-fila{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;border:1.5px solid var(--linea);border-radius:14px;padding:8px 10px;background:var(--pan)}
+.hoja-fila.con{border-color:var(--tinta)}
+.hoja-fila img{width:52px;height:52px;border-radius:10px;object-fit:cover;display:block}
+.hoja-fila b{display:block;font-size:15px;line-height:1.2}
+.hoja-fila small{font-size:13px;font-weight:700;color:var(--rojo);font-variant-numeric:tabular-nums}
+.hoja-fila small s{color:var(--tinta2);font-weight:500;margin-right:4px}
+body.con-hoja{overflow:hidden}
+@media (min-width:700px){.hoja{align-items:center}.hoja-caja{border-radius:24px;max-height:80vh}}
 #campo-dir label[for="direccion"]{margin-top:10px}
 .ticket-cab b,.ticket-cab span{white-space:nowrap}
 @media (max-width:389px){.ticket-cab{font-size:10.5px;letter-spacing:.02em}.resumen{font-size:12px}.ticket{margin-left:6px;margin-right:6px;padding-left:12px;padding-right:12px}.tabs{gap:8px}.tabs button{font-size:13px}}
@@ -592,7 +607,7 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
         <div class="panel" id="panel-especiales" hidden><p class="pista">Las recetas de la casa.</p><p class="pista escala" data-escala hidden></p><div class="fichas" id="lista-especiales"></div></div>
         <div class="panel" id="panel-combos" hidden><p class="pista">Ya armados y con descuento.</p><div class="combos" id="lista-combos"></div></div>
         <div class="panel" id="panel-picadas" hidden><p class="pista">Quesos y fiambres en su box, listos para servir.</p><div class="combos" id="lista-picadas"></div></div>
-        <div class="panel" id="panel-bebidas" hidden><p class="pista">Salen bien frías.</p><div class="combos" id="lista-bebidas"></div><p class="aviso18">Las bebidas con alcohol se venden solo a mayores de 18 años.</p></div>
+        <div class="panel" id="panel-bebidas" hidden><p class="pista">Salen bien frías.</p><p class="pista escala" data-beb hidden></p><div class="combos" id="lista-bebidas"></div><p class="aviso18">Las bebidas con alcohol se venden solo a mayores de 18 años.</p></div>
       </section>
 
 
@@ -601,6 +616,16 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
       <div class="barra" id="barra" hidden>
         <p id="barra-nota"></p>
         <button type="button" id="ir-pedido"><span id="barra-cant"></span><span id="barra-total"></span></button>
+      </div>
+    </div>
+
+    <div class="hoja" id="hoja" hidden role="dialog" aria-modal="true" aria-labelledby="hoja-t">
+      <div class="hoja-fondo" data-cerrar-hoja="1"></div>
+      <div class="hoja-caja">
+        <h3 id="hoja-t">¿Le sumás una bebida?</h3>
+        <p class="chica" id="hoja-s"></p>
+        <div class="hoja-lista" id="hoja-lista"></div>
+        <button type="button" class="principal hoja-cerrar" data-cerrar-hoja="1">Listo</button>
       </div>
     </div>
 
@@ -714,6 +739,7 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
   var ANTES=1; /* con cuántos días de anticipación se pide */
   var CORTE=20, ENVIO_VL=4000, SENA=50, RETIRO="Florida, Vicente López"; /* hora de corte, envío en Vicente López, seña en efectivo (%), zona de retiro */
   var ESCALA=[{desde:12,pct:5},{desde:24,pct:10}];
+  var BEB_PCT=10; /* con cada combo, una bebida (o postre) con este % menos */
   var PAGO={alias:"",cbu:"",titular:"",banco:""}; /* datos para transferir, salen de la base */ /* descuento por cantidad en sueltos */
   var TACHO='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
   var SELLO={top:"★ Top ventas",veggie:"☘ Veggie",esp:"◆ Especial"};
@@ -821,14 +847,19 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
   function estado(d){if(d.cupo==null)return {k:"ok",t:"",q:Infinity};var r=Math.max(0,d.cupo-d.tom),p=r/d.cupo;
     return r===0?{k:"bajo",t:"Completo",q:0}:p<.2?{k:"bajo",t:"Últimos "+r,q:r}:p<.5?{k:"medio",t:"Quedan "+r,q:r}:{k:"ok",t:"Hay lugar",q:r}}
 
+  /* bebidas y postres: van con descuento si hay un combo en el pedido */
+  function conCombo(i){return i.t==="x"&&(i.tab==="bebidas"||i.tab==="postres")}
   function cuenta(){
     var n=0,sb=0,ct=0,ca=0,cu=0,et=0;
     ITEMS.forEach(function(i){var c=cant(i.id);if(!c)return;
       if(i.t==="g"){n+=c;sb+=c*i.p}
       else if(i.t==="c"){ct+=c*i.p;ca+=c*(brutoDe(i)-i.p);cu+=c*i.it.length}
       else{et+=c*i.p;ca+=c*(brutoDe(i)-i.p);cu+=c*(i.sand||0)}});
-    var pct=0;ESCALA.forEach(function(e){if(n>=e.desde&&e.pct>pct)pct=e.pct});var sd=Math.round(sb*pct/100), total=sb-sd+ct+et;
-    return {sueltos:n,sueltosBruto:sb,pct:pct,sueltosDesc:sd,combosAhorro:ca,ahorro:ca+sd,sandwiches:n+cu,total:total,hay:total>0};
+    var pct=0;ESCALA.forEach(function(e){if(n>=e.desde&&e.pct>pct)pct=e.pct});var sd=Math.round(sb*pct/100);
+    var nc=0,u=[];ITEMS.forEach(function(i){var c=cant(i.id);if(!c)return;if(i.t==="c")nc+=c;else if(conCombo(i))for(var k=0;k<c;k++)u.push(i.p)});
+    u.sort(function(a,b){return b-a});var bd=BEB_PCT>0&&nc>0?Math.round(u.slice(0,nc).reduce(function(a,b){return a+b},0)*BEB_PCT/100):0;
+    var total=sb-sd+ct+et-bd;
+    return {sueltos:n,sueltosBruto:sb,pct:pct,sueltosDesc:sd,bebDesc:bd,combos:nc,combosAhorro:ca,ahorro:ca+sd+bd,sandwiches:n+cu,total:total,hay:total>0};
   }
 
   /* botones de sumar y sacar: con 0 es un solo "+", con 1 el de sacar es un tachito */
@@ -879,6 +910,7 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
   function textoEscala(){var l=ESCALA.filter(function(e){return e.pct>0}).sort(function(a,b){return a.desde-b.desde});
     if(!l.length)return "";return "Descuento en sueltos: "+l.map(function(e){return e.pct+"% llevando "+e.desde+" o más"}).join(" y ")+"."}
   function pintarTextos(){var e=textoEscala();document.querySelectorAll("[data-escala]").forEach(function(o){o.textContent=e;o.hidden=!e});
+    document.querySelectorAll("[data-beb]").forEach(function(o){o.hidden=!BEB_PCT;o.textContent="🥤 Con cada combo, una bebida va con "+BEB_PCT+"% menos."});
     if($("como-txt"))$("como-txt").textContent="Pedido mínimo: "+minTxt()+". Entregamos todos los días. Pagás por transferencia, o en efectivo con una seña del "+SENA+"%.";
     var w=$("pie-wa");if(w){w.hidden=!WHATSAPP;w.href="https://wa.me/"+WHATSAPP}
     if($("pie-zona"))$("pie-zona").textContent="Retiro en "+RETIRO+" · Envíos a Vicente López y a coordinar"}
@@ -946,7 +978,7 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
       Object.keys(vistos).forEach(function(g){tr+="<li>"+vistos[g]+" × "+POR_ID[g].n+"</li>"});if(i.masTxt)tr+="<li>"+i.masTxt+"</li>"}
     if(i.trae)i.trae.forEach(function(t){tr+="<li>"+t+"</li>"});
     $("prod-trae-t").hidden=!tr;$("prod-trae").hidden=!tr;$("prod-trae").innerHTML=tr;
-    $("prod-nota").textContent=i.t==="g"?"Triple: tres panes de miga y dos capas de relleno. Se vende por unidad.":i.t==="c"?"Todos son triples. Si querés cambiar algún gusto, avisanos en las aclaraciones.":"";
+    $("prod-nota").textContent=i.t==="g"?"Triple: tres panes de miga y dos capas de relleno. Se vende por unidad.":i.t==="c"?"Todos son triples. Si querés cambiar algún gusto, avisanos en las aclaraciones."+(BEB_PCT?" Con este combo, una bebida va con "+BEB_PCT+"% menos.":""):"";
     $("prod-nota").hidden=i.t==="x";
     $("prod-pasos").dataset.pasos=id;
     if(vista==="menu")volverY=window.scrollY||0;
@@ -962,7 +994,8 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
       if(l.length){r.push({t:titulo});l.forEach(function(i){r.push({a:cant(i.id)+" × "+i.n,b:plata(cant(i.id)*i.p)})})}};
     grupo("c","Combos");grupo("g","Sueltos ("+x.sueltos+")");
     if(x.sueltosDesc)r.push({a:"Descuento "+x.pct+"%",b:"−"+plata(x.sueltosDesc)});
-    grupo("x","Para acompañar");return r}
+    grupo("x","Para acompañar");
+    if(x.bebDesc)r.push({a:"Con tu combo: "+BEB_PCT+"% menos",b:"−"+plata(x.bebDesc)});return r}
   function pintarResumen(animar){var x=cuenta(),h="",n=0,d=function(){return animar?' style="animation-delay:'+(0.35+0.07*n++).toFixed(2)+'s"':' style="animation:none"'};
     renglones().forEach(function(r){h+=r.t?'<li class="titulo"'+d()+'><span>'+r.t+'</span><span></span></li>':"<li"+d()+"><span>"+r.a+"</span><span>"+r.b+"</span></li>"});
     var e=envio();if(e.t)h+="<li"+d()+"><span>"+e.t+"</span><span>"+(e.n?plata(e.n):"—")+"</span></li>";
@@ -1029,7 +1062,7 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
       if(a.minimo_sandwiches>0)MINIMO=a.minimo_sandwiches;if(a.anticipacion_dias>=0)ANTES=a.anticipacion_dias;
       if(a.hora_corte>0)CORTE=a.hora_corte;if(a.envio_vl>=0)ENVIO_VL=a.envio_vl;if(a.sena_pct>=0)SENA=a.sena_pct;if(typeof a.retiro_zona==="string"&&a.retiro_zona)RETIRO=a.retiro_zona;
       pintarEntrega();
-      if(a.descuento_sueltos&&a.descuento_sueltos.length!==undefined)ESCALA=a.descuento_sueltos;
+      if(a.descuento_sueltos&&a.descuento_sueltos.length!==undefined)ESCALA=a.descuento_sueltos;if(a.bebida_combo_pct>=0)BEB_PCT=+a.bebida_combo_pct;
       if(typeof a.whatsapp==="string")WHATSAPP=a.whatsapp.replace(/\D/g,"");
       ["alias","cbu","titular","banco"].forEach(function(k){if(typeof a["pago_"+k]==="string")PAGO[k]=a["pago_"+k]});
       cargando=false;conectada=ponerDias(r[1]);
@@ -1059,6 +1092,18 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
     if(clave&&numero)try{localStorage.setItem("miga-ultimo",JSON.stringify({n:numero,c:clave,f:dia().fecha}))}catch(e){}
     pintarUltimo();
     $("mensaje").textContent=msj;var sg=$("seguir");sg.hidden=!clave;$("seguir-muestra").hidden=!!clave;if(clave)sg.href="pedido/?c="+clave;var w=$("abrir-wa");if(w){w.hidden=!WHATSAPP;w.href="https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent((BASE?"Hola! Te escribo por mi pedido. ":"")+msj)}ver("listo")}
+  /* al sumar un combo: "¿le sumás una bebida?" con descuento. Una vez por visita, para no molestar */
+  function ofrecerBebida(){var l=ITEMS.filter(conCombo);if(!BEB_PCT||!l.length)return;
+    try{if(sessionStorage.getItem("miga-hoja"))return;sessionStorage.setItem("miga-hoja","1")}catch(e){}
+    var hp=l.some(function(i){return i.tab==="postres"});
+    $("hoja-t").textContent=hp?"¿Le sumás bebida o postre?":"¿Le sumás una bebida?";
+    $("hoja-s").textContent="Con cada combo, una va con "+BEB_PCT+"% de descuento.";
+    $("hoja-lista").innerHTML=l.map(function(i){var d=Math.round(i.p*BEB_PCT/100);
+      return '<div class="hoja-fila" data-card="'+i.id+'"><img src="'+foto(i)+'" alt=""><div><b>'+i.n+'</b><small><s>'+plata(i.p)+'</s> '+plata(i.p-d)+'</small></div><div class="pasos" data-pasos="'+i.id+'"></div></div>'}).join("");
+    $("hoja").hidden=false;document.body.classList.add("con-hoja");refrescar();
+    var b=$("hoja").querySelector(".hoja-cerrar");if(b)b.focus({preventScroll:true})}
+  function cerrarHoja(){$("hoja").hidden=true;document.body.classList.remove("con-hoja")}
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$("hoja").hidden)cerrarHoja()});
   /* el último pedido hecho desde este celular: un acceso arriba para ver cómo va (hasta el día después de la entrega) */
   function pintarUltimo(){var a=$("mi-ultimo");if(!a)return;var u=null;try{u=JSON.parse(localStorage.getItem("miga-ultimo")||"null")}catch(e){}
     var ayer=new Date(Date.now()-864e5).toLocaleDateString("en-CA",{timeZone:"America/Argentina/Buenos_Aires"});
@@ -1091,7 +1136,9 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
   /* un solo oído para toda la tienda: sumar, sacar, abrir producto, vaciar */
   document.querySelector(".tienda").addEventListener("click",function(e){
     var m=e.target.closest("[data-mas]"),s=e.target.closest("[data-menos]"),p=e.target.closest("[data-prod]"),id;
-    if(m){id=m.dataset.mas;q[id]=Math.min(96,cant(id)+1);ultimo=id;try{if(navigator.vibrate)navigator.vibrate(8)}catch(x){} refrescar();return}
+    if(m){id=m.dataset.mas;q[id]=Math.min(96,cant(id)+1);ultimo=id;try{if(navigator.vibrate)navigator.vibrate(8)}catch(x){} refrescar();
+      if(POR_ID[id]&&POR_ID[id].t==="c"&&!m.closest("#hoja"))ofrecerBebida();return}
+    if(e.target.closest("[data-cerrar-hoja]")){cerrarHoja();return}
     if(s){id=s.dataset.menos;q[id]=Math.max(0,cant(id)-1);refrescar();return}
     if(e.target.closest("[data-vaciar]")){q={};refrescar();return}
     if(p){abrirProducto(p.dataset.prod);return}
