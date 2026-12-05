@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /panel/
+Disallow: /cuenta/
+Disallow: /pedido/
+
+Sitemap: https://migadefausto.online/sitemap.xml
