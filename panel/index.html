@@ -1159,7 +1159,7 @@ details .dos{margin-top:8px}
       '<div class="campo"><label>Se pide hasta las (hs del día anterior)</label><input class="g-in" name="corte" inputmode="numeric" value="'+esc(aj.hora_corte||20)+'"></div>'+
       '<div class="campo"><label>Envío en Vicente López ($)</label><input class="g-in" name="envio" inputmode="numeric" value="'+esc(aj.envio_vl==null?4000:aj.envio_vl)+'"></div>'+
       '<div class="campo"><label>Seña si paga en efectivo (%)</label><input class="g-in" name="sena" inputmode="numeric" value="'+esc(aj.sena_pct==null?50:aj.sena_pct)+'"></div>'+
-      '<div class="campo" style="grid-column:1/-1"><label>Descuento en una bebida o postre por cada combo (%, 0 lo apaga)</label><input class="g-in" name="bebida" inputmode="numeric" value="'+esc(aj.bebida_combo_pct==null?10:aj.bebida_combo_pct)+'"></div>'+
+      '<div class="campo" style="grid-column:1/-1"><label>Descuento en bebidas y postres si el pedido lleva un combo (%, 0 lo apaga)</label><input class="g-in" name="bebida" inputmode="numeric" value="'+esc(aj.bebida_combo_pct==null?10:aj.bebida_combo_pct)+'"></div>'+
       '<div class="campo" style="grid-column:1/-1"><label>Zona de retiro (la ve todo el mundo)</label><input class="g-in" name="zona" value="'+v("retiro_zona")+'" placeholder="Ej: Florida, Vicente López"></div>'+
       '<div class="campo" style="grid-column:1/-1"><label>Dirección exacta (solo la ve quien hizo un pedido para retirar)</label><input class="g-in" name="dir" value="'+esc(retiroDir)+'"></div>'+
       '<button class="boton" type="submit" style="grid-column:1/-1">Guardar</button></form></div>'+
@@ -1297,7 +1297,7 @@ details .dos{margin-top:8px}
     var pct=0;ESC.forEach(function(e){if(s>=e.desde&&e.pct>pct)pct=e.pct});var desc=Math.round(sb*pct/100);
     var env=cm.entrega==="envio"?(cm.envio===""?(cm.zona==="vl"?ENVIO:0):Math.max(0,+cm.envio||0)):0,aj=Math.max(0,+cm.ajuste||0);
     var nc=0,u=[];Object.keys(cm.q).forEach(function(id){var c=cm.q[id],p=P[id];if(!c||!p)return;if(p.tipo==="combo")nc+=c;else if(p.tipo==="extra"&&(p.pestana==="bebidas"||p.pestana==="postres"))for(var k=0;k<c;k++)u.push(precio(p))});
-    u.sort(function(a,b){return b-a});var bd=BPCT>0&&nc>0?Math.round(u.slice(0,nc).reduce(function(a,b){return a+b},0)*BPCT/100):0;
+    var bd=BPCT>0&&nc>0?Math.round(u.reduce(function(a,b){return a+b},0)*BPCT/100):0;
     var bruto=sb+resto;return {sand:sand,bruto:bruto,pct:pct,desc:desc,bd:bd,env:env,aj:aj,total:Math.max(0,bruto-desc-bd+env-aj),hay:bruto>0}}
   function cargarAjustes(){if(ajustesOk)return;ajustesOk=true;M.llamar("ajustes?select=clave,valor&clave=in.(descuento_sueltos,envio_vl,bebida_combo_pct)").then(function(r){
     r.forEach(function(x){if(x.clave==="bebida_combo_pct")BPCT=+x.valor||0;if(x.clave==="descuento_sueltos"&&x.valor&&x.valor.length!==undefined)ESC=x.valor;if(x.clave==="envio_vl")ENVIO=+x.valor||0});M.pintar()},function(){ajustesOk=false})}
@@ -1322,7 +1322,7 @@ details .dos{margin-top:8px}
     Object.keys(cm.q).forEach(function(id){var p=M.datos().productos[id],c=cm.q[id];if(p&&c)h+='<li><span>'+c+' × '+esc(p.nombre)+'</span><span>'+plata(c*precio(p))+'</span></li>'});
     if(!x.hay)h+='<li><span class="chica">Todavía no sumaste nada.</span></li>';
     if(x.desc)h+='<li><span>Descuento '+x.pct+'% en sueltos</span><span>−'+plata(x.desc)+'</span></li>';
-    if(x.bd)h+='<li><span>Bebida con combo ('+BPCT+'%)</span><span>−'+plata(x.bd)+'</span></li>';
+    if(x.bd)h+='<li><span>Bebidas con combo ('+BPCT+'%)</span><span>−'+plata(x.bd)+'</span></li>';
     if(cm.entrega==="envio")h+='<li><span>Envío</span><span>'+(x.env?plata(x.env):"—")+'</span></li>';
     if(x.aj)h+='<li><span>Descuento extra</span><span>−'+plata(x.aj)+'</span></li>';
     h+='<li class="tot"><span>Total'+(x.sand?' · '+x.sand+' sándw.':'')+'</span><span>'+plata(x.total)+'</span></li></ul>'+

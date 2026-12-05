@@ -622,7 +622,7 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
     <div class="hoja" id="hoja" hidden role="dialog" aria-modal="true" aria-labelledby="hoja-t">
       <div class="hoja-fondo" data-cerrar-hoja="1"></div>
       <div class="hoja-caja">
-        <h3 id="hoja-t">¿Le sumás una bebida?</h3>
+        <h3 id="hoja-t">¿Le sumás bebidas?</h3>
         <p class="chica" id="hoja-s"></p>
         <div class="hoja-lista" id="hoja-lista"></div>
         <button type="button" class="principal hoja-cerrar" data-cerrar-hoja="1">Listo</button>
@@ -739,7 +739,7 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
   var ANTES=1; /* con cuántos días de anticipación se pide */
   var CORTE=20, ENVIO_VL=4000, SENA=50, RETIRO="Florida, Vicente López"; /* hora de corte, envío en Vicente López, seña en efectivo (%), zona de retiro */
   var ESCALA=[{desde:12,pct:5},{desde:24,pct:10}];
-  var BEB_PCT=10; /* con cada combo, una bebida (o postre) con este % menos */
+  var BEB_PCT=10; /* si el pedido lleva un combo, todas las bebidas y postres van con este % menos */
   var PAGO={alias:"",cbu:"",titular:"",banco:""}; /* datos para transferir, salen de la base */ /* descuento por cantidad en sueltos */
   var TACHO='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
   var SELLO={top:"★ Top ventas",veggie:"☘ Veggie",esp:"◆ Especial"};
@@ -857,7 +857,7 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
       else{et+=c*i.p;ca+=c*(brutoDe(i)-i.p);cu+=c*(i.sand||0)}});
     var pct=0;ESCALA.forEach(function(e){if(n>=e.desde&&e.pct>pct)pct=e.pct});var sd=Math.round(sb*pct/100);
     var nc=0,u=[];ITEMS.forEach(function(i){var c=cant(i.id);if(!c)return;if(i.t==="c")nc+=c;else if(conCombo(i))for(var k=0;k<c;k++)u.push(i.p)});
-    u.sort(function(a,b){return b-a});var bd=BEB_PCT>0&&nc>0?Math.round(u.slice(0,nc).reduce(function(a,b){return a+b},0)*BEB_PCT/100):0;
+    var bd=BEB_PCT>0&&nc>0?Math.round(u.reduce(function(a,b){return a+b},0)*BEB_PCT/100):0;
     var total=sb-sd+ct+et-bd;
     return {sueltos:n,sueltosBruto:sb,pct:pct,sueltosDesc:sd,bebDesc:bd,combos:nc,combosAhorro:ca,ahorro:ca+sd+bd,sandwiches:n+cu,total:total,hay:total>0};
   }
@@ -910,7 +910,7 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
   function textoEscala(){var l=ESCALA.filter(function(e){return e.pct>0}).sort(function(a,b){return a.desde-b.desde});
     if(!l.length)return "";return "Descuento en sueltos: "+l.map(function(e){return e.pct+"% llevando "+e.desde+" o más"}).join(" y ")+"."}
   function pintarTextos(){var e=textoEscala();document.querySelectorAll("[data-escala]").forEach(function(o){o.textContent=e;o.hidden=!e});
-    document.querySelectorAll("[data-beb]").forEach(function(o){o.hidden=!BEB_PCT;o.textContent="🥤 Con cada combo, una bebida va con "+BEB_PCT+"% menos."});
+    document.querySelectorAll("[data-beb]").forEach(function(o){o.hidden=!BEB_PCT;o.textContent="🥤 Si tu pedido lleva un combo, todas las bebidas van con "+BEB_PCT+"% menos."});
     if($("como-txt"))$("como-txt").textContent="Pedido mínimo: "+minTxt()+". Entregamos todos los días. Pagás por transferencia, o en efectivo con una seña del "+SENA+"%.";
     var w=$("pie-wa");if(w){w.hidden=!WHATSAPP;w.href="https://wa.me/"+WHATSAPP}
     if($("pie-zona"))$("pie-zona").textContent="Retiro en "+RETIRO+" · Envíos a Vicente López y a coordinar"}
@@ -978,7 +978,7 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
       Object.keys(vistos).forEach(function(g){tr+="<li>"+vistos[g]+" × "+POR_ID[g].n+"</li>"});if(i.masTxt)tr+="<li>"+i.masTxt+"</li>"}
     if(i.trae)i.trae.forEach(function(t){tr+="<li>"+t+"</li>"});
     $("prod-trae-t").hidden=!tr;$("prod-trae").hidden=!tr;$("prod-trae").innerHTML=tr;
-    $("prod-nota").textContent=i.t==="g"?"Triple: tres panes de miga y dos capas de relleno. Se vende por unidad.":i.t==="c"?"Todos son triples. Si querés cambiar algún gusto, avisanos en las aclaraciones."+(BEB_PCT?" Con este combo, una bebida va con "+BEB_PCT+"% menos.":""):"";
+    $("prod-nota").textContent=i.t==="g"?"Triple: tres panes de miga y dos capas de relleno. Se vende por unidad.":i.t==="c"?"Todos son triples. Si querés cambiar algún gusto, avisanos en las aclaraciones."+(BEB_PCT?" Con este combo, todas las bebidas van con "+BEB_PCT+"% menos.":""):"";
     $("prod-nota").hidden=i.t==="x";
     $("prod-pasos").dataset.pasos=id;
     if(vista==="menu")volverY=window.scrollY||0;
@@ -1092,12 +1092,12 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
     if(clave&&numero)try{localStorage.setItem("miga-ultimo",JSON.stringify({n:numero,c:clave,f:dia().fecha}))}catch(e){}
     pintarUltimo();
     $("mensaje").textContent=msj;var sg=$("seguir");sg.hidden=!clave;$("seguir-muestra").hidden=!!clave;if(clave)sg.href="pedido/?c="+clave;var w=$("abrir-wa");if(w){w.hidden=!WHATSAPP;w.href="https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent((BASE?"Hola! Te escribo por mi pedido. ":"")+msj)}ver("listo")}
-  /* al sumar un combo: "¿le sumás una bebida?" con descuento. Una vez por visita, para no molestar */
+  /* al sumar un combo: "¿le sumás bebidas?" con descuento. Una vez por visita, para no molestar */
   function ofrecerBebida(){var l=ITEMS.filter(conCombo);if(!BEB_PCT||!l.length)return;
     try{if(sessionStorage.getItem("miga-hoja"))return;sessionStorage.setItem("miga-hoja","1")}catch(e){}
     var hp=l.some(function(i){return i.tab==="postres"});
-    $("hoja-t").textContent=hp?"¿Le sumás bebida o postre?":"¿Le sumás una bebida?";
-    $("hoja-s").textContent="Con cada combo, una va con "+BEB_PCT+"% de descuento.";
+    $("hoja-t").textContent=hp?"¿Le sumás bebidas o postre?":"¿Le sumás bebidas?";
+    $("hoja-s").textContent="Con tu combo, todas las bebidas"+(hp?" y postres":"")+" van con "+BEB_PCT+"% de descuento.";
     $("hoja-lista").innerHTML=l.map(function(i){var d=Math.round(i.p*BEB_PCT/100);
       return '<div class="hoja-fila" data-card="'+i.id+'"><img src="'+foto(i)+'" alt=""><div><b>'+i.n+'</b><small><s>'+plata(i.p)+'</s> '+plata(i.p-d)+'</small></div><div class="pasos" data-pasos="'+i.id+'"></div></div>'}).join("");
     $("hoja").hidden=false;document.body.classList.add("con-hoja");refrescar();
