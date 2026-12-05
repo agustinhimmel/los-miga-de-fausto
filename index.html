@@ -293,6 +293,21 @@ button{cursor:pointer}
 .combo .tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:4px}
 .combo .tags .tag{margin:0}
 .prod-sub:empty{display:none}
+.promo-beb{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:center;width:calc(100% - 32px);margin:14px 16px 0;padding:14px 16px;border:0;border-radius:20px;background:var(--mostaza);color:#2a2205;text-align:left;box-shadow:0 8px 18px -10px rgba(0,0,0,.45)}
+.promo-beb[hidden]{display:none}
+.pb-ico{font-size:30px;grid-row:1/3}
+.pb-txt b{display:block;font-family:var(--display);font-size:19px;line-height:1.1}
+.pb-txt em{font-style:normal;color:#b3121f}
+.pb-txt small{display:block;font-size:13px;line-height:1.3;margin-top:3px}
+.pb-ir{grid-column:2;font-weight:800;font-size:14px;text-decoration:underline}
+.con-beb{display:block;margin-top:4px;font-size:12px;font-weight:700;color:var(--verde)}
+.nudge{display:block;margin-top:4px;color:var(--verde)}
+.nudge button{border:0;background:none;padding:0;font:inherit;font-weight:800;color:var(--rojo);text-decoration:underline}
+.sugerir-beb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;border:2px dashed var(--mostaza);border-radius:16px;padding:12px 14px;background:var(--pan)}
+.sugerir-beb[hidden]{display:none}
+.sugerir-beb b{font-size:15px}
+.sugerir-beb span{font-size:13px;color:var(--tinta2);grid-column:1}
+.sugerir-beb button{grid-column:2;grid-row:1/3;border:0;border-radius:12px;background:var(--rojo);color:#fff;font-weight:700;padding:10px 12px;font-size:14px}
 .hoja{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center}
 .hoja[hidden]{display:none}
 .hoja-fondo{position:absolute;inset:0;background:rgba(20,6,8,.55)}
@@ -311,7 +326,7 @@ body.con-hoja{overflow:hidden}
 #campo-dir label[for="direccion"]{margin-top:10px}
 .ticket-cab b,.ticket-cab span{white-space:nowrap}
 @media (max-width:389px){.ticket-cab{font-size:10.5px;letter-spacing:.02em}.resumen{font-size:12px}.ticket{margin-left:6px;margin-right:6px;padding-left:12px;padding-right:12px}.tabs{gap:8px}.tabs button{font-size:13px}}
-@media (min-width:390px) and (max-width:440px){.tabs{gap:15px}}
+@media (min-width:390px) and (max-width:440px){.tabs{gap:10px}.tabs button{font-size:14px}}
 
 .barra{position:sticky;bottom:0;z-index:6;padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(to top,var(--papel) 72%,transparent)}
 .barra p{margin:0 auto 6px;width:fit-content;max-width:100%;text-align:center;font-size:12px;font-weight:600;color:var(--tinta2);background:var(--papel);border:1px solid var(--linea);border-radius:999px;padding:4px 12px}
@@ -420,6 +435,12 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
     padding:20px 32px;border-radius:999px;text-decoration:none;box-shadow:var(--sombra);transition:transform .15s}
   .hero-cta:hover{transform:translateY(-2px)}
   .bienvenida{margin:18px 0 0;font-size:17px;padding:14px 18px}
+  .promo-beb{width:100%;margin:28px 0 0;padding:20px 28px;grid-template-columns:auto minmax(0,1fr) auto;border-radius:24px}
+  .promo-beb:hover{filter:brightness(1.04)}
+  .pb-ico{font-size:40px}
+  .pb-txt b{font-size:24px}
+  .pb-txt small{font-size:15px}
+  .pb-ir{grid-column:3;grid-row:1/3;font-size:17px;background:#2a2205;color:var(--mostaza);text-decoration:none;padding:12px 20px;border-radius:999px}
 
   /* cómo se pide: una franja */
   .como{margin:8px 0 0;padding:28px 36px;border-radius:28px;background:var(--papel);display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:48px}
@@ -567,6 +588,7 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
         <a class="hero-cta" href="#sec-pedido">Armá tu pedido <span aria-hidden="true">→</span></a>
       </header>
       <img class="portada" src="img/foto-bandeja.jpg" alt="Bandeja de sándwiches de miga surtidos">
+      <button type="button" class="promo-beb" id="promo-beb" data-ver-combos="1" hidden><span class="pb-ico" aria-hidden="true">🥤</span><span class="pb-txt"><b>Combo + bebidas: <em id="promo-beb-pct">10%</em> off</b><small>Si tu pedido lleva un combo, todas las bebidas van con descuento.</small></span><span class="pb-ir">Ver combos →</span></button>
 
       <section class="como" aria-label="Cómo se pide">
         <h2>Cómo se pide</h2>
@@ -605,7 +627,7 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
         <div class="panel" id="panel-promos" hidden><p class="pista">Descuentos por tiempo limitado.</p><div id="lista-promos"></div></div>
         <div class="panel" id="panel-clasicos"><p class="pista">Tocá uno para verlo. El + lo suma al pedido.</p><p class="pista escala" data-escala hidden></p><div class="fichas" id="lista-clasicos"></div></div>
         <div class="panel" id="panel-especiales" hidden><p class="pista">Las recetas de la casa.</p><p class="pista escala" data-escala hidden></p><div class="fichas" id="lista-especiales"></div></div>
-        <div class="panel" id="panel-combos" hidden><p class="pista">Ya armados y con descuento.</p><div class="combos" id="lista-combos"></div></div>
+        <div class="panel" id="panel-combos" hidden><p class="pista">Ya armados y con descuento.</p><p class="pista escala" data-beb hidden></p><div class="combos" id="lista-combos"></div></div>
         <div class="panel" id="panel-picadas" hidden><p class="pista">Quesos y fiambres en su box, listos para servir.</p><div class="combos" id="lista-picadas"></div></div>
         <div class="panel" id="panel-bebidas" hidden><p class="pista">Salen bien frías.</p><p class="pista escala" data-beb hidden></p><div class="combos" id="lista-bebidas"></div><p class="aviso18">Las bebidas con alcohol se venden solo a mayores de 18 años.</p></div>
       </section>
@@ -659,6 +681,7 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
           <p class="ticket-pie" id="ticket-pie"></p>
         </div>
       </div>
+      <div class="sugerir-beb" id="sugerir-beb" hidden></div>
       <button class="copiar-chico" type="button" id="copiar">Copiar el detalle del pedido</button>
       <div class="campo"><label for="nombre">Tu nombre</label><input id="nombre" autocomplete="name" placeholder="Ej: Carla"></div>
       <div class="campo"><label for="telefono">Tu celular</label><input id="telefono" inputmode="tel" autocomplete="tel" placeholder="Ej: 11 5555 5555"></div>
@@ -829,7 +852,7 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
             {id:"x24",c:"Jue 24/12",v:"jueves 24/12 (Nochebuena)",cupo:240,tom:96,f:"Nochebuena"},
             {id:"x31",c:"Jue 31/12",v:"jueves 31/12 (fin de año)",cupo:240,tom:52,f:"Fin de año"}];
   var MINIMO=12; /* pedido mínimo, en sándwiches: cuentan los sueltos y los de los combos */
-  var q={}, diaSel="v27", todosDias=false, irDias=false, socio=null, vista="menu", prodId="", volverY=0, ultimo="";
+  var q={}, diaSel="v27", todosDias=false, irDias=false, irCombos=false, socio=null, vista="menu", prodId="", volverY=0, ultimo="";
   var cierre=Date.now()+((24+5)*3600+17*60)*1000;
   var $=function(id){return document.getElementById(id)};
   var plata=function(n){return "$"+n.toLocaleString("es-AR")};
@@ -878,7 +901,9 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
     if(tag)tag='<span class="tags">'+tag+'</span>';
     return '<div class="combo" data-card="'+i.id+'"><button type="button" class="abre" data-prod="'+i.id+'" aria-label="Ver '+i.n+'">'+
       '<img class="combo-foto" src="'+foto(i)+'" alt="" loading="lazy"><span class="abre-txt">'+tag+'<h4>'+i.n+'</h4><p>'+i.d+'</p>'+
-      '<span class="precio">'+(b>i.p?'<s>'+plata(b)+'</s>':'')+plata(i.p)+'</span></span></button><div class="pasos" data-pasos="'+i.id+'"></div></div>'}
+      '<span class="precio">'+(b>i.p?'<s>'+plata(b)+'</s>':'')+plata(i.p)+'</span>'+
+      (BEB_PCT&&i.t==="c"?'<span class="con-beb">🥤 + '+BEB_PCT+'% off en bebidas</span>':BEB_PCT&&conCombo(i)?'<span class="con-beb">Con un combo: '+plata(i.p-Math.round(i.p*BEB_PCT/100))+'</span>':'')+
+      '</span></button><div class="pasos" data-pasos="'+i.id+'"></div></div>'}
   function pintarCatalogo(){
     var de=function(tab){return ITEMS.filter(function(i){return i.tab===tab})};
     $("lista-clasicos").innerHTML=de("clasicos").map(ficha).join("");
@@ -909,8 +934,11 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
   function proxDesc(n){var r=null;ESCALA.forEach(function(e){if(e.desde>n&&e.pct>0&&(!r||e.desde<r.desde))r=e});return r}
   function textoEscala(){var l=ESCALA.filter(function(e){return e.pct>0}).sort(function(a,b){return a.desde-b.desde});
     if(!l.length)return "";return "Descuento en sueltos: "+l.map(function(e){return e.pct+"% llevando "+e.desde+" o más"}).join(" y ")+"."}
+  /* lleva a una pestaña de productos y la muestra */
+  function irAPestana(t){var b=document.querySelector('[data-tab="'+t+'"]');if(b)b.click();var sp=$("sec-pedido");if(sp&&sp.scrollIntoView)sp.scrollIntoView({block:"start"})}
   function pintarTextos(){var e=textoEscala();document.querySelectorAll("[data-escala]").forEach(function(o){o.textContent=e;o.hidden=!e});
     document.querySelectorAll("[data-beb]").forEach(function(o){o.hidden=!BEB_PCT;o.textContent="🥤 Si tu pedido lleva un combo, todas las bebidas van con "+BEB_PCT+"% menos."});
+    var pb=$("promo-beb");if(pb){pb.hidden=!BEB_PCT||!ITEMS.some(conCombo);$("promo-beb-pct").textContent=BEB_PCT+"%"}
     if($("como-txt"))$("como-txt").textContent="Pedido mínimo: "+minTxt()+". Entregamos todos los días. Pagás por transferencia, o en efectivo con una seña del "+SENA+"%.";
     var w=$("pie-wa");if(w){w.hidden=!WHATSAPP;w.href="https://wa.me/"+WHATSAPP}
     if($("pie-zona"))$("pie-zona").textContent="Retiro en "+RETIRO+" · Envíos a Vicente López y a coordinar"}
@@ -934,10 +962,15 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
     $("caja-avance").style.width=Math.min(100,100*s/MINIMO)+"%";
     $("marca24").classList.toggle("si",s>=MINIMO);
     $("marca24").textContent="Mínimo: "+minTxt()+(MINIMO%12===0?" ("+MINIMO+")":"");
+    var hayBeb=enCarro().some(conCombo),bmsj="";
+    if(BEB_PCT&&hayBeb&&!x.combos)bmsj=' <span class="nudge">🥤 Sumá un combo y tus bebidas bajan '+BEB_PCT+'%.</span>';
+    else if(BEB_PCT&&x.combos&&!hayBeb)bmsj=' <span class="nudge">🥤 Con tu combo, las bebidas van '+BEB_PCT+'% menos. <button type="button" data-ver-bebidas="1">Ver bebidas</button></span>';
+    else if(x.bebDesc)bmsj=' <span class="nudge">🥤 Ahorrás '+plata(x.bebDesc)+' en bebidas.</span>';
     var px=proxDesc(n),dmsj=n>0&&px?" Con "+(px.desde-n)+" suelto"+(px.desde-n===1?"":"s")+" más, "+px.pct+"% menos en los sueltos.":"";
     $("caja-msj").innerHTML=s===0?"El pedido mínimo es de <b>"+minTxt()+"</b>. Combos y sueltos suman por igual.":
       falta>0?"Llevás "+s+". Te "+(falta===1?"falta <b>1</b>":"faltan <b>"+falta+"</b>")+" para el mínimo de "+minTxt()+"."+dmsj:
       "<b>¡Llegaste al mínimo!</b>"+(x.pct?" Tenés "+x.pct+"% menos en los sueltos.":"")+dmsj;
+    $("caja-msj").innerHTML+=bmsj;
   }
 
   function refrescar(){
@@ -1001,7 +1034,10 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
     var e=envio();if(e.t)h+="<li"+d()+"><span>"+e.t+"</span><span>"+(e.n?plata(e.n):"—")+"</span></li>";
     h+='<li class="total"'+d()+'><span>Total</span><span>'+plata(x.total+e.n)+"</span></li>";
     pintarPago(x.total+e.n);
-    $("ticket-dia").textContent=dia().c; $("resumen").innerHTML=h;if($("para-dia-t"))$("para-dia-t").textContent=dia().v;
+    $("ticket-dia").textContent=dia().c; $("resumen").innerHTML=h;
+    var sb=$("sugerir-beb"),hb=enCarro().some(conCombo);if(sb){sb.hidden=!(BEB_PCT&&(x.combos&&!hb||hb&&!x.combos));
+      if(!sb.hidden)sb.innerHTML=x.combos?'<b>🥤 ¿Le sumás bebidas?</b><span>Con tu combo van '+BEB_PCT+'% menos.</span><button type="button" data-ver-bebidas="1">Ver bebidas</button>':
+        '<b>🥤 Sumá un combo</b><span>y tus bebidas bajan '+BEB_PCT+'%.</span><button type="button" data-ver-combos="1">Ver combos</button>'}if($("para-dia-t"))$("para-dia-t").textContent=dia().v;
     $("ticket-pie").textContent=x.ahorro?"Ahorrás "+plata(x.ahorro):"¡Gracias por tu pedido!";
     if(socio){if(!$("nombre").value)$("nombre").value=socio.nombre;if(!$("telefono").value)$("telefono").value=socio.cel}}
   function listaTexto(){var x=cuenta(),l=[],e=envio();
@@ -1032,7 +1068,8 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
     if(!desdeHist&&v==="menu"&&antes!=="menu"&&history.state&&history.state.miga){history.back();return}
     if(!desdeHist&&v!=="menu"){try{if(antes==="menu")history.pushState({miga:v},"");else history.replaceState({miga:v},"")}catch(e){}}
     vista=v;["menu","producto","pedido","listo","cuenta"].forEach(function(k){$("vista-"+k).hidden=(k!==v)});
-    if(v==="menu"&&irDias){irDias=false;volverY=0;var sd=$("dias").closest(".paso");if(sd&&sd.scrollIntoView)sd.scrollIntoView({block:"start"})}
+    if(v==="menu"&&irCombos){irCombos=false;volverY=0;irAPestana("combos")}
+    else if(v==="menu"&&irDias){irDias=false;volverY=0;var sd=$("dias").closest(".paso");if(sd&&sd.scrollIntoView)sd.scrollIntoView({block:"start"})}
     else if(v==="menu"&&volverY){window.scrollTo(0,volverY);volverY=0}
     else{var t=document.querySelector(".tienda"); if(t.scrollIntoView) t.scrollIntoView({block:"start"})}}
   try{history.scrollRestoration="manual"}catch(e){}
@@ -1093,8 +1130,8 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
     pintarUltimo();
     $("mensaje").textContent=msj;var sg=$("seguir");sg.hidden=!clave;$("seguir-muestra").hidden=!!clave;if(clave)sg.href="pedido/?c="+clave;var w=$("abrir-wa");if(w){w.hidden=!WHATSAPP;w.href="https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent((BASE?"Hola! Te escribo por mi pedido. ":"")+msj)}ver("listo")}
   /* al sumar un combo: "¿le sumás bebidas?" con descuento. Una vez por visita, para no molestar */
-  function ofrecerBebida(){var l=ITEMS.filter(conCombo);if(!BEB_PCT||!l.length)return;
-    try{if(sessionStorage.getItem("miga-hoja"))return;sessionStorage.setItem("miga-hoja","1")}catch(e){}
+  function ofrecerBebida(forzar){var l=ITEMS.filter(conCombo);if(!BEB_PCT||!l.length)return;
+    try{if(!forzar&&sessionStorage.getItem("miga-hoja"))return;sessionStorage.setItem("miga-hoja","1")}catch(e){}
     var hp=l.some(function(i){return i.tab==="postres"});
     $("hoja-t").textContent=hp?"¿Le sumás bebidas o postre?":"¿Le sumás bebidas?";
     $("hoja-s").textContent="Con tu combo, todas las bebidas"+(hp?" y postres":"")+" van con "+BEB_PCT+"% de descuento.";
@@ -1139,6 +1176,8 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
     if(m){id=m.dataset.mas;q[id]=Math.min(96,cant(id)+1);ultimo=id;try{if(navigator.vibrate)navigator.vibrate(8)}catch(x){} refrescar();
       if(POR_ID[id]&&POR_ID[id].t==="c"&&!m.closest("#hoja"))ofrecerBebida();return}
     if(e.target.closest("[data-cerrar-hoja]")){cerrarHoja();return}
+    if(e.target.closest("[data-ver-bebidas]")){ofrecerBebida(true);return}
+    if(e.target.closest("[data-ver-combos]")){irCombos=true;if(vista!=="menu")ver("menu");else irAPestana("combos");return}
     if(s){id=s.dataset.menos;q[id]=Math.max(0,cant(id)-1);refrescar();return}
     if(e.target.closest("[data-vaciar]")){q={};refrescar();return}
     if(p){abrirProducto(p.dataset.prod);return}
