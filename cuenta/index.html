@@ -34,12 +34,14 @@ h1,h2,h3{font-family:var(--display);margin:0;line-height:1.1}
 .cab .a-ajustes{background:none;border:1px solid var(--linea);border-radius:999px;padding:6px 12px;font-size:13px;color:var(--tinta);font-weight:600;cursor:pointer;white-space:nowrap}
 .cab .a-ajustes.definir{border-color:var(--ambar);color:var(--ambar)}
 .cab .a-ajustes.definir.listo{border-color:var(--linea);color:var(--tinta2)}
-@media (max-width:520px){.cab .a-tienda,.cab .txt{display:none}.cab h1{font-size:17px}.cab{gap:6px}.cab .a-ajustes,.cab button{padding:6px 9px}}
+@media (max-width:520px){.cab .txt{display:none}.cab h1{font-size:17px;min-width:0}.cab{gap:6px}.cab .a-ajustes,.cab button{padding:6px 9px}.cab a.a-tienda{border:1px solid var(--linea);border-radius:999px;padding:5px 9px;font-size:15px;line-height:1.2;text-decoration:none}.cab a.a-tienda .ico{display:inline}}
+@media (max-width:400px){.cab h1{font-size:15px;white-space:nowrap}.cab img{width:32px;height:32px}.cab{gap:5px}.cab .a-ajustes,.cab button{padding:6px 7px}.cab a.a-tienda{padding:5px 7px}}
 .comp{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--ambar-suave);color:var(--ambar);border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:14px;font-weight:600}
 .comp.ok{background:var(--verde-suave);color:var(--verde)}
 .comp .boton{width:auto;padding:8px 14px;font-size:13px}
 .enlace-cal{display:block;text-align:center;font-size:13px;color:var(--tinta2);margin-top:10px}
 .cab .a-tienda{font-size:13px;color:var(--tinta2);font-weight:600;white-space:nowrap}
+.cab .a-tienda .ico{display:none}
 .cab button{background:none;border:1px solid var(--linea);border-radius:999px;padding:6px 12px;font-size:13px;color:var(--tinta2);cursor:pointer}
 .tarjeta{background:var(--papel);border:1px solid var(--linea);border-radius:16px;padding:16px;margin-bottom:12px}
 .tarjeta h2{font-size:18px;margin-bottom:10px}
@@ -187,7 +189,7 @@ details .dos{margin-top:8px}
   <header class="cab">
     <img src="../img/fausto.png" alt="">
     <h1 id="titulo">Los Miga de Fausto</h1>
-    <a class="a-tienda" href="../">Ir a la tienda</a>
+    <a class="a-tienda" href="../" aria-label="Ir a la tienda" title="Ir a la tienda"><span class="ico">🛍️</span><span class="txt">Ir a la tienda</span></a>
     <button type="button" class="a-ajustes definir" data-ir="definir" id="b-definir" hidden>📝<span class="txt"> Para definir</span></button>
     <button type="button" class="a-ajustes" data-ir="ajustes" id="b-ajustes" hidden aria-label="Ajustes">⚙<span class="txt"> Ajustes</span></button>
     <button type="button" id="salir" hidden>Salir</button>
