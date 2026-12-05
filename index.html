@@ -20,7 +20,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap">
 <style>
 /* Layout: una columna de celular. Arriba la marca; después el camino en 3 pasos: día, qué llevás (combos, caja armada, para acompañar), pedir.
-   La caja armada es una tira angosta que queda pegada arriba mientras elegís gustos. Al lado o debajo, las notas para Agustín. */
+   La caja armada es una tira angosta que queda pegada arriba mientras elegís gustos. Al lado o debajo, las notas internas (no se publican). */
 :root{
   --pan:#fbf8f6; --papel:#ffffff; --tinta:#2b1416; --tinta2:#6d5557; --linea:#ebe0de;
   --rojo:#d5202c; --rojo-suave:#fde9e9; --mostaza:#f2c230; --verde:#1f6b4f; --wa:#128c4a;
@@ -50,7 +50,6 @@ button{cursor:pointer}
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .pagina{max-width:480px}
 .tienda{background:var(--papel);border:1px solid var(--linea);border-radius:28px;box-shadow:var(--sombra);overflow:clip;min-width:0}
-body,.tienda,.ficha,.como,.dia,.fila,.combo{transition:background-color .35s,border-color .35s,color .35s}
 
 /* arriba */
 .arriba{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px 0}
@@ -242,11 +241,14 @@ body,.tienda,.ficha,.como,.dia,.fila,.combo{transition:background-color .35s,bor
 .ficha .pasos{position:absolute;right:8px;bottom:8px}
 .combo{grid-template-columns:minmax(0,1fr);gap:0}
 .abre{display:grid;grid-template-columns:92px minmax(0,1fr);gap:12px;align-items:start;text-align:left;border:0;background:none;padding:0;min-height:92px}
-.abre-txt{display:block;padding-bottom:40px}
+.abre-txt{display:block;padding-bottom:0}
+.combo{position:relative}
+.combo.con .abre-txt{padding-bottom:42px}
+.combo:not(.con) .abre-txt .precio{padding-right:46px}
 .abre-txt h4{font-size:17px;font-weight:700;margin:0;line-height:1.15}
 .abre-txt p{margin:2px 0 0;font-size:13px;color:var(--tinta2);line-height:1.3}
 .combo .combo-foto{grid-row:auto}
-.combo .pasos{justify-self:end;margin-top:-38px}
+.combo .pasos{position:absolute;right:12px;bottom:12px;margin:0}
 .subt{font-family:var(--display);font-weight:700;font-size:18px;margin:20px 4px 10px}
 .combos .subt:first-child{margin-top:4px}
 /* página de producto */
@@ -276,21 +278,25 @@ body,.tienda,.ficha,.como,.dia,.fila,.combo{transition:background-color .35s,bor
 .fila .precio{font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
 .aviso18{margin:8px 4px 0;font-size:12px;color:var(--tinta2)}
 
-/* puntos */
-.club{margin:28px 16px 0;padding:18px;border-radius:22px;background:var(--fuerte);color:var(--sobre);display:grid;gap:10px;scroll-margin-top:12px}
-.club h3{font-family:var(--display);font-weight:800;font-size:24px;margin:0;letter-spacing:-.01em}
-.club h3 span{color:var(--mostaza)}
-.club p{margin:0;font-size:14px;color:var(--sobre2)}
-.club .fuerte{color:var(--sobre);font-weight:700;font-size:15px}
-.club-barra{display:flex;height:14px;border-radius:99px;background:var(--fuerte2);overflow:hidden}
-.club-barra i{display:block;height:100%;transition:width .4s}
-#club-tengo{background:var(--mostaza)} #club-sumo{background:#fff}
-.club-escala{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--sobre2);margin-top:4px}
-.canjes{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-.canjes li{display:flex;justify-content:space-between;gap:10px;font-size:14px;border-top:1px solid var(--fuerte2);padding-top:6px}
-.canjes li b{font-variant-numeric:tabular-nums;white-space:nowrap}
-.club-btn{border:0;border-radius:14px;background:var(--sobre);color:#2b1416;padding:12px;font-weight:700;font-size:15px}
-.pie{padding:18px 20px 20px;color:var(--tinta2);font-size:13px;text-align:center}
+.pie{padding:18px 20px 20px;color:var(--tinta2);font-size:13px;text-align:center;display:grid;gap:6px;justify-items:center}
+.pie p{margin:0}
+.pie a{font-weight:700;color:var(--wa);text-decoration:none;border:1.5px solid currentColor;border-radius:999px;padding:8px 14px;margin-top:4px}
+.mi-ultimo{display:block;margin:12px 16px 0;padding:12px 14px;border-radius:14px;border:1.5px solid var(--tinta);color:var(--tinta);font-weight:700;font-size:15px;text-decoration:none}
+.mi-ultimo[hidden]{display:none}
+.para-dia{margin:-6px 0 0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;font-size:15px}
+.para-dia b{font-size:17px}
+.para-dia button{border:0;background:none;padding:0;font-weight:700;color:var(--rojo);text-decoration:underline;font-size:14px}
+.copiar-chico{justify-self:center;border:0;background:none;padding:2px 0;font-weight:700;font-size:13px;color:var(--tinta2);text-decoration:underline}
+.pista.escala{margin-top:-6px;font-weight:700;color:var(--tinta)}
+.dia.mas-dias{place-content:center;text-align:center;border-style:dashed}
+.dia.mas-dias b{color:var(--rojo)}
+.combo .tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:4px}
+.combo .tags .tag{margin:0}
+.prod-sub:empty{display:none}
+#campo-dir label[for="direccion"]{margin-top:10px}
+.ticket-cab b,.ticket-cab span{white-space:nowrap}
+@media (max-width:389px){.ticket-cab{font-size:10.5px;letter-spacing:.02em}.resumen{font-size:12px}.ticket{margin-left:6px;margin-right:6px;padding-left:12px;padding-right:12px}.tabs{gap:8px}.tabs button{font-size:13px}}
+@media (min-width:390px) and (max-width:440px){.tabs{gap:15px}}
 
 .barra{position:sticky;bottom:0;z-index:6;padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(to top,var(--papel) 72%,transparent)}
 .barra p{margin:0 auto 6px;width:fit-content;max-width:100%;text-align:center;font-size:12px;font-weight:600;color:var(--tinta2);background:var(--papel);border:1px solid var(--linea);border-radius:999px;padding:4px 12px}
@@ -335,14 +341,6 @@ fieldset.campo{border:0;margin:0;padding:0}
 .error{color:var(--rojo);font-weight:600;font-size:14px;margin:0}
 .mensaje{white-space:pre-wrap;max-height:280px;overflow:auto;background:var(--pan);border:1px solid var(--linea);border-radius:4px 16px 16px 16px;padding:14px;font-size:14px;margin:0;font-family:var(--texto)}
 .chica{font-size:13px;color:var(--tinta2);margin:0}
-.puntos{border-radius:18px;background:var(--fuerte);color:var(--sobre);padding:16px;display:grid;gap:6px}
-.puntos span{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sobre2)}
-.puntos b{font-family:var(--display);font-size:46px;line-height:1}
-.puntos small{font-size:13px}
-.premios{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.premios li{border:1px solid var(--linea);border-radius:14px;padding:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;font-size:14px}
-.premios small{color:var(--tinta2);grid-column:1}
-.premios button{grid-column:2;grid-row:1/3}
 .beneficios{margin:0;padding-left:20px;display:grid;gap:6px;font-size:15px}
 .seguimiento{list-style:none;padding:0;margin:0}
 .seguimiento li{display:grid;grid-template-columns:18px 1fr;gap:10px;padding-bottom:14px;position:relative;font-size:14px;color:var(--tinta2)}
@@ -543,6 +541,7 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
       </div>
 
       <p class="bienvenida" id="bienvenida" hidden></p>
+      <a class="mi-ultimo" id="mi-ultimo" hidden></a>
 
       <header class="hero">
         <div class="logo">
@@ -557,7 +556,7 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
       <section class="como" aria-label="Cómo se pide">
         <h2>Cómo se pide</h2>
         <ol><li>Elegí el día</li><li>Armá tu pedido</li><li>Confirmá y listo</li></ol>
-        <p>Pedido mínimo: 1 docena. Entregamos todos los días. Pagás por transferencia o en efectivo.</p>
+        <p id="como-txt">Pedido mínimo: 1 docena. Entregamos todos los días. Pagás por transferencia, o en efectivo con una seña del 50%.</p>
       </section>
 
       <section class="paso">
@@ -589,15 +588,15 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
           </div>
         </div>
         <div class="panel" id="panel-promos" hidden><p class="pista">Descuentos por tiempo limitado.</p><div id="lista-promos"></div></div>
-        <div class="panel" id="panel-clasicos"><p class="pista">Tocá uno para verlo. El + lo suma al pedido.</p><div class="fichas" id="lista-clasicos"></div></div>
-        <div class="panel" id="panel-especiales" hidden><p class="pista">Las recetas de la casa.</p><div class="fichas" id="lista-especiales"></div></div>
+        <div class="panel" id="panel-clasicos"><p class="pista">Tocá uno para verlo. El + lo suma al pedido.</p><p class="pista escala" data-escala hidden></p><div class="fichas" id="lista-clasicos"></div></div>
+        <div class="panel" id="panel-especiales" hidden><p class="pista">Las recetas de la casa.</p><p class="pista escala" data-escala hidden></p><div class="fichas" id="lista-especiales"></div></div>
         <div class="panel" id="panel-combos" hidden><p class="pista">Ya armados y con descuento.</p><div class="combos" id="lista-combos"></div></div>
         <div class="panel" id="panel-picadas" hidden><p class="pista">Quesos y fiambres en su box, listos para servir.</p><div class="combos" id="lista-picadas"></div></div>
         <div class="panel" id="panel-bebidas" hidden><p class="pista">Salen bien frías.</p><div class="combos" id="lista-bebidas"></div><p class="aviso18">Las bebidas con alcohol se venden solo a mayores de 18 años.</p></div>
       </section>
 
 
-      <p class="pie">Se hacen por encargo, de a pocas bandejas por día.</p>
+      <footer class="pie"><p>Sándwiches hechos por encargo, frescos para el día que elegís.</p><p id="pie-zona">Retiro en Florida, Vicente López · Envíos a Vicente López y a coordinar</p><a id="pie-wa" href="https://wa.me/" target="_blank" rel="noopener" hidden>💬 ¿Dudas? Escribinos por WhatsApp</a></footer>
 
       <div class="barra" id="barra" hidden>
         <p id="barra-nota"></p>
@@ -625,6 +624,7 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
     <form id="vista-pedido" class="pantalla" hidden novalidate>
       <button class="volver" type="button" data-ver="menu">← Seguir eligiendo</button>
       <h2>Tu pedido</h2>
+      <p class="para-dia">Para el <b id="para-dia-t"></b><button type="button" data-cambiar-dia="1">Cambiar día</button></p>
       <div class="carro" id="carro"></div>
       <div class="impresora">
         <div class="ranura"></div>
@@ -634,7 +634,7 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
           <p class="ticket-pie" id="ticket-pie"></p>
         </div>
       </div>
-      <button class="secundario" type="button" id="copiar">Copiar la lista para mandar al grupo</button>
+      <button class="copiar-chico" type="button" id="copiar">Copiar el detalle del pedido</button>
       <div class="campo"><label for="nombre">Tu nombre</label><input id="nombre" autocomplete="name" placeholder="Ej: Carla"></div>
       <div class="campo"><label for="telefono">Tu celular</label><input id="telefono" inputmode="tel" autocomplete="tel" placeholder="Ej: 11 5555 5555"></div>
       <fieldset class="campo"><legend>¿Cómo lo recibís?</legend>
@@ -666,17 +666,7 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
 
     <div id="vista-cuenta" class="pantalla" hidden>
       <button class="volver" type="button" data-ver="menu">← Volver a la tienda</button>
-      <form id="registro" novalidate style="display:grid;gap:16px">
-        <h2>Creá tu cuenta</h2>
-        <p class="chica">Así no tenés que escribir tus datos en cada pedido.</p>
-        <div class="campo"><label for="reg-nombre">Tu nombre</label><input id="reg-nombre" autocomplete="name" placeholder="Ej: Carla"></div>
-        <div class="campo"><label for="reg-mail">Tu mail</label><input id="reg-mail" type="email" inputmode="email" autocomplete="email" placeholder="Ej: carla@gmail.com"></div>
-        <div class="campo"><label for="reg-cel">Tu celular (opcional)</label><input id="reg-cel" inputmode="tel" autocomplete="tel" placeholder="Ej: 11 5555 5555"></div>
-        <label class="tilde"><input type="checkbox" id="reg-ofertas"><span>Quiero recibir ofertas y promociones por mail.</span></label>
-        <p class="error" id="reg-error" hidden></p>
-        <button class="principal" type="submit">Crear mi cuenta</button>
-        <p class="chica">Sin contraseña: te mandamos un enlace a tu mail para entrar. Te podés dar de baja de las ofertas cuando quieras.</p>
-      </form>
+      <p id="registro" class="chica" hidden><a href="cuenta/">Entrá o creá tu cuenta</a>.</p>
       <div id="socio" hidden style="display:grid;gap:16px">
         <h2 id="socio-hola"></h2>
         <p class="chica" id="socio-mail"></p>
@@ -753,8 +743,8 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
      l:"La docena de siempre: doce triples de jamón y queso en su bandeja. Para una juntada de cuatro a seis personas."},
     {id:"c12s",t:"c",tab:"combos",n:"Docena surtida",d:"Los tres clásicos, 4 de cada uno.",p:34000,it:SURT,
      l:"Para que haya de todo: cuatro de jamón y queso, cuatro con tomate y cuatro con huevo."},
-    {id:"c12e",t:"c",tab:"combos",n:"Docena especial",d:"Pollo, berenjena, ternera y vitel toné.",p:45000,it:ESP,
-     l:"Las cuatro recetas de la casa en una bandeja: tres de pollo, tres de berenjena, tres de ternera y tres de vitel toné."},
+    {id:"c12e",t:"c",tab:"combos",n:"Docena especial",d:"Pollo, berenjenas, ternera y vitel toné.",p:45000,it:ESP,
+     l:"Las cuatro recetas de la casa en una bandeja: tres de pollo, tres de berenjenas, tres de ternera y tres de vitel toné."},
     {id:"c24",t:"c",tab:"combos",n:"Clásica + especial",d:"Dos docenas: una clásica y una especial.",p:76000,it:rep("jq",12).concat(ESP),
      l:"Dos bandejas: una docena de jamón y queso y una docena especial. Para diez o doce personas."},
     {id:"c18",t:"c",tab:"combos",n:"18 clásicos",d:"6 de jamón y queso, 6 con tomate y 6 con huevo.",p:51000,it:rep("jq",6).concat(rep("jqt",6),rep("jqh",6)),foto:"combo-c12s.jpg",
@@ -767,11 +757,11 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
      l:"Doce triples de berenjenas al escabeche con laurel. La opción veggie para la mesa de fiestas."},
     {id:"c12po",t:"c",tab:"combos",ev:1,n:"Docena de pollo",d:"12 de pollo.",p:40000,it:rep("po",12),tag:"🎄 Fiestas",foto:"foto-po.jpg",
      l:"Doce triples de pollo con queso crema, tomate y verdeo, y queso Tybo. Suaves y cremosos."},
-    {id:"cvpo",t:"c",tab:"combos",ev:1,n:"Combo Finalista",d:"12 de vitel toné y 12 de pollo.",p:92000,it:rep("vt",12).concat(rep("po",12)),tag:"🎄 Fiestas",foto:"foto-vt.jpg",
+    {id:"cvpo",t:"c",tab:"combos",ev:1,n:"Combo Finalista",d:"12 de vitel toné y 12 de pollo.",p:92000,it:rep("vt",12).concat(rep("po",12)),tag:"🎄 Fiestas",foto:"combo-c24.jpg",
      l:"Dos docenas de las especiales que más salen en las fiestas: doce de vitel toné y doce de pollo."},
-    {id:"cvjq",t:"c",tab:"combos",ev:1,n:"Combo Navideño",d:"12 de vitel toné y 12 de jamón y queso.",p:84000,it:rep("vt",12).concat(rep("jq",12)),tag:"🎄 Fiestas",foto:"foto-vt.jpg",
+    {id:"cvjq",t:"c",tab:"combos",ev:1,n:"Combo Navideño",d:"12 de vitel toné y 12 de jamón y queso.",p:84000,it:rep("vt",12).concat(rep("jq",12)),tag:"🎄 Fiestas",foto:"combo-cmesa.jpg",
      l:"Dos docenas para la mesa de Navidad: doce de vitel toné y doce del clásico jamón y queso."},
-    {id:"cff",t:"c",tab:"combos",ev:1,n:"Caja Felices Fiestas",d:"6 de vitel toné, 6 de pollo, 6 de berenjena y 6 de ternera.",p:89000,it:rep("vt",6).concat(rep("po",6),rep("be",6),rep("te",6)),tag:"🎄 Para regalar",foto:"combo-c12e.jpg",
+    {id:"cff",t:"c",tab:"combos",ev:1,n:"Caja Felices Fiestas",d:"6 de vitel toné, 6 de pollo, 6 de berenjenas y 6 de ternera.",p:89000,it:rep("vt",6).concat(rep("po",6),rep("be",6),rep("te",6)),tag:"🎄 Para regalar",foto:"combo-c12e.jpg",
      l:"Dos docenas con las cuatro especiales de la casa, seis de cada una: vitel toné, pollo, berenjenas al escabeche y ternera. Para la mesa grande o para regalar."},
 
     {id:"pic2",t:"x",tab:"picadas",n:"Picada box para 2",d:"Quesos y fiambres, lista para servir.",p:32000,foto:"extra-picada-2.jpg",l:PICADA},
@@ -802,7 +792,6 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
     {id:"dvcatena",t:"x",tab:"bebidas",gr:"Vinos",n:"DV Catena Cabernet-Malbec",d:"Botella de 750 ml.",p:22000,foto:"beb-dvcatena.jpg",l:"DV Catena Cabernet-Malbec, de Catena Zapata, Mendoza. Botella de 750 ml. Para una ocasión especial. Solo para mayores de 18 años."}
   ];
   var POR_ID={}; ITEMS.forEach(function(i){POR_ID[i.id]=i});
-  var CANJES=[{n:"Media docena clásica",pts:2400},{n:"Docena clásica",pts:4500},{n:"Docena especial",pts:6000}];
   var DIAS=[{id:"v27",c:"Vie 27/11",v:"viernes 27/11",cupo:120,tom:64},
             {id:"s28",c:"Sáb 28/11",v:"sábado 28/11 (final de la Libertadores)",cupo:150,tom:118,f:"Final Libertadores"},
             {id:"v4",c:"Vie 4/12",v:"viernes 4/12",cupo:120,tom:22},
@@ -814,7 +803,7 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
             {id:"x24",c:"Jue 24/12",v:"jueves 24/12 (Nochebuena)",cupo:240,tom:96,f:"Nochebuena"},
             {id:"x31",c:"Jue 31/12",v:"jueves 31/12 (fin de año)",cupo:240,tom:52,f:"Fin de año"}];
   var MINIMO=12; /* pedido mínimo, en sándwiches: cuentan los sueltos y los de los combos */
-  var q={}, diaSel="v27", socio=null, vista="menu", prodId="", volverY=0, ultimo="";
+  var q={}, diaSel="v27", todosDias=false, irDias=false, socio=null, vista="menu", prodId="", volverY=0, ultimo="";
   var cierre=Date.now()+((24+5)*3600+17*60)*1000;
   var $=function(id){return document.getElementById(id)};
   var plata=function(n){return "$"+n.toLocaleString("es-AR")};
@@ -829,7 +818,7 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
   function suelto(lista){var t=0;lista.forEach(function(id){t+=POR_ID[id].p});return t}
   function brutoDe(i){return i.t==="c"?suelto(i.it)+(i.mas||0):(i.b||i.p)}
   function dia(){return DIAS.filter(function(d){return d.id===diaSel})[0]}
-  function estado(d){if(d.cupo==null)return {k:"ok",t:"Hay lugar",q:Infinity};var r=Math.max(0,d.cupo-d.tom),p=r/d.cupo;
+  function estado(d){if(d.cupo==null)return {k:"ok",t:"",q:Infinity};var r=Math.max(0,d.cupo-d.tom),p=r/d.cupo;
     return r===0?{k:"bajo",t:"Completo",q:0}:p<.2?{k:"bajo",t:"Últimos "+r,q:r}:p<.5?{k:"medio",t:"Quedan "+r,q:r}:{k:"ok",t:"Hay lugar",q:r}}
 
   function cuenta(){
@@ -839,7 +828,7 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
       else if(i.t==="c"){ct+=c*i.p;ca+=c*(brutoDe(i)-i.p);cu+=c*i.it.length}
       else{et+=c*i.p;ca+=c*(brutoDe(i)-i.p);cu+=c*(i.sand||0)}});
     var pct=0;ESCALA.forEach(function(e){if(n>=e.desde&&e.pct>pct)pct=e.pct});var sd=Math.round(sb*pct/100), total=sb-sd+ct+et;
-    return {sueltos:n,sueltosBruto:sb,pct:pct,sueltosDesc:sd,combosAhorro:ca,ahorro:ca+sd,sandwiches:n+cu,total:total,puntos:Math.floor(total/100),hay:total>0};
+    return {sueltos:n,sueltosBruto:sb,pct:pct,sueltosDesc:sd,combosAhorro:ca,ahorro:ca+sd,sandwiches:n+cu,total:total,hay:total>0};
   }
 
   /* botones de sumar y sacar: con 0 es un solo "+", con 1 el de sacar es un tachito */
@@ -854,7 +843,8 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
       '<span class="arte"><img src="'+foto(i)+'" alt="" loading="lazy"></span><span class="txt"><h4>'+i.n+'</h4><span class="desc">'+i.d+'</span><span class="precio">'+(i.promo?'<s>'+plata(i.lista)+'</s> ':'')+plata(i.p)+'</span></span></button>'+
       (i.promo?'<span class="sello promo">🔥 '+esc(i.promo.texto||"Promo")+' −'+i.promo.pct+'%</span>':i.e?'<span class="sello '+i.e+'">'+SELLO[i.e]+'</span>':'')+'<div class="pasos" data-pasos="'+i.id+'"></div></div>'}
   function fila(i){var b=brutoDe(i),pct=Math.round(100*(b-i.p)/b);
-    var tag=i.promo?'<span class="tag promo">🔥 '+esc(i.promo.texto||"Promo")+' · ahorrás '+pct+'%</span>':(i.t==="c"||b>i.p)?'<span class="tag'+(i.tag?'':' ahorro')+'">'+(i.tag||'Ahorrás '+pct+'%')+'</span>':'';
+    var tag=i.promo?'<span class="tag promo">🔥 '+esc(i.promo.texto||"Promo")+' · ahorrás '+pct+'%</span>':(i.tag?'<span class="tag">'+i.tag+'</span>':'')+(b>i.p&&pct>0?'<span class="tag ahorro">'+(i.tag?'−'+pct+'%':'Ahorrás '+pct+'%')+'</span>':'');
+    if(tag)tag='<span class="tags">'+tag+'</span>';
     return '<div class="combo" data-card="'+i.id+'"><button type="button" class="abre" data-prod="'+i.id+'" aria-label="Ver '+i.n+'">'+
       '<img class="combo-foto" src="'+foto(i)+'" alt="" loading="lazy"><span class="abre-txt">'+tag+'<h4>'+i.n+'</h4><p>'+i.d+'</p>'+
       '<span class="precio">'+(b>i.p?'<s>'+plata(b)+'</s>':'')+plata(i.p)+'</span></span></button><div class="pasos" data-pasos="'+i.id+'"></div></div>'}
@@ -876,12 +866,22 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
   }
   function pintarDias(){var h="";
     if(BASE&&!conectada){$("dias").innerHTML='<p class="chica">'+(cargando?"Buscando los lugares…":"No pudimos cargar los días. Recargá la página; si sigue, probá desde el celular u otro navegador (a veces un antivirus o un bloqueador de anuncios lo frena).")+"</p>";$("reloj").textContent="";return}
-    DIAS.forEach(function(x){var s=estado(x);
-      h+='<button type="button" class="dia '+s.k+'" data-dia="'+x.id+'" aria-pressed="'+(x.id===diaSel)+'"'+(s.q===0?" disabled":"")+'><b>'+(x.f?"<i>"+x.f+"</i>":"")+x.c+'</b>'+(x.cupo==null?'':'<span class="medidor"><i style="width:'+Math.round(100*x.tom/x.cupo)+'%"></i></span>')+'<small>'+s.t+'</small></button>'});
+    var tope=todosDias?DIAS.length:Math.max(14,DIAS.map(function(x){return x.id}).indexOf(diaSel)+1);
+    DIAS.slice(0,tope).forEach(function(x){var s=estado(x);
+      h+='<button type="button" class="dia '+s.k+'" data-dia="'+x.id+'" aria-pressed="'+(x.id===diaSel)+'"'+(s.q===0?" disabled":"")+'><b>'+(x.f?"<i>"+x.f+"</i>":"")+x.c+'</b>'+(x.cupo==null?'':'<span class="medidor"><i style="width:'+Math.round(100*x.tom/x.cupo)+'%"></i></span>')+(s.t?'<small>'+s.t+'</small>':'')+'</button>'});
+    if(tope<DIAS.length)h+='<button type="button" class="dia mas-dias" data-mas-dias="1"><b>Ver más fechas</b></button>';
     $("dias").innerHTML=h; reloj()}
   function reloj(){if(BASE){$("reloj").textContent=conectada?"Se pide hasta las "+CORTE+" hs "+(ANTES===1?"del día anterior":"de "+ANTES+" días antes"):"";return}var s=Math.max(0,Math.floor((cierre-Date.now())/1000)),p=function(n){return (n<10?"0":"")+n};
     $("reloj").textContent="Vie 27 cierra en "+Math.floor(s/86400)+" d "+p(Math.floor(s%86400/3600))+":"+p(Math.floor(s%3600/60))+":"+p(s%60)}
 
+  /* el próximo escalón de descuento para los sueltos */
+  function proxDesc(n){var r=null;ESCALA.forEach(function(e){if(e.desde>n&&e.pct>0&&(!r||e.desde<r.desde))r=e});return r}
+  function textoEscala(){var l=ESCALA.filter(function(e){return e.pct>0}).sort(function(a,b){return a.desde-b.desde});
+    if(!l.length)return "";return "Descuento en sueltos: "+l.map(function(e){return e.pct+"% llevando "+e.desde+" o más"}).join(" y ")+"."}
+  function pintarTextos(){var e=textoEscala();document.querySelectorAll("[data-escala]").forEach(function(o){o.textContent=e;o.hidden=!e});
+    if($("como-txt"))$("como-txt").textContent="Pedido mínimo: "+minTxt()+". Entregamos todos los días. Pagás por transferencia, o en efectivo con una seña del "+SENA+"%.";
+    var w=$("pie-wa");if(w){w.hidden=!WHATSAPP;w.href="https://wa.me/"+WHATSAPP}
+    if($("pie-zona"))$("pie-zona").textContent="Retiro en "+RETIRO+" · Envíos a Vicente López y a coordinar"}
   function enCarro(){return ITEMS.filter(function(i){return cant(i.id)>0})}
   function pintarCaja(x){var h="";
     enCarro().forEach(function(i){
@@ -891,7 +891,7 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
     /* en la computadora "Tu pedido" es una lista de verdad, con sus botones */
     var l="";enCarro().forEach(function(i){var c=cant(i.id);
       l+='<div class="cl-fila"><button type="button" class="cl-foto" data-prod="'+i.id+'" aria-label="Ver '+i.n+'"><img src="'+foto(i)+'" alt=""></button>'+
-         '<div class="cl-txt"><b>'+i.n+'</b><small>'+plata(i.p)+' c/u</small></div><div class="pasos" data-pasos="'+i.id+'">'+pasos(i.id)+'</div><span class="cl-precio">'+plata(c*i.p)+'</span></div>'});
+         '<div class="cl-txt"><b>'+i.n+'</b><small>'+(c>1?plata(i.p)+' c/u':'&nbsp;')+'</small></div><div class="pasos" data-pasos="'+i.id+'">'+pasos(i.id)+'</div><span class="cl-precio">'+plata(c*i.p)+'</span></div>'});
     $("caja-lista").innerHTML=l||'<p class="cl-vacia">Todavía no agregaste nada. Elegí de la izquierda y lo vas viendo acá.</p>';
     $("caja-suma").hidden=!x.hay;$("caja-suma-n").textContent=plata(x.total);
     $("caja-desc").hidden=!x.sueltosDesc;$("caja-desc-n").textContent="−"+plata(x.sueltosDesc);$("caja-desc-t").textContent="Descuento "+x.pct+"% en sueltos";
@@ -902,9 +902,10 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
     $("caja-avance").style.width=Math.min(100,100*s/MINIMO)+"%";
     $("marca24").classList.toggle("si",s>=MINIMO);
     $("marca24").textContent="Mínimo: "+minTxt()+(MINIMO%12===0?" ("+MINIMO+")":"");
+    var px=proxDesc(n),dmsj=n>0&&px?" Con "+(px.desde-n)+" suelto"+(px.desde-n===1?"":"s")+" más, "+px.pct+"% menos en los sueltos.":"";
     $("caja-msj").innerHTML=s===0?"El pedido mínimo es de <b>"+minTxt()+"</b>. Combos y sueltos suman por igual.":
-      falta>0?"Llevás "+s+". Te "+(falta===1?"falta <b>1</b>":"faltan <b>"+falta+"</b>")+" para el mínimo de "+minTxt()+".":
-      "<b>¡Llegaste al mínimo!</b>"+(x.pct?" Tenés "+x.pct+"% menos en los sueltos.":"");
+      falta>0?"Llevás "+s+". Te "+(falta===1?"falta <b>1</b>":"faltan <b>"+falta+"</b>")+" para el mínimo de "+minTxt()+"."+dmsj:
+      "<b>¡Llegaste al mínimo!</b>"+(x.pct?" Tenés "+x.pct+"% menos en los sueltos.":"")+dmsj;
   }
 
   function refrescar(){
@@ -955,7 +956,7 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
   function pintarCarro(){var h="";
     enCarro().forEach(function(i){var c=cant(i.id);
       h+='<div class="carro-fila"><button type="button" class="carro-foto" data-prod="'+i.id+'" aria-label="Ver '+i.n+'"><img src="'+foto(i)+'" alt=""></button>'+
-        '<div><h4>'+i.n+'</h4><small>'+plata(i.p)+' c/u · '+plata(c*i.p)+'</small></div><div class="pasos" data-pasos="'+i.id+'">'+pasos(i.id)+'</div></div>'});
+        '<div><h4>'+i.n+'</h4><small>'+(c>1?plata(i.p)+' c/u · '+plata(c*i.p):plata(i.p))+'</small></div><div class="pasos" data-pasos="'+i.id+'">'+pasos(i.id)+'</div></div>'});
     $("carro").innerHTML=h}
   function renglones(){var x=cuenta(),r=[],grupo=function(t,titulo){var l=enCarro().filter(function(i){return i.t===t});
       if(l.length){r.push({t:titulo});l.forEach(function(i){r.push({a:cant(i.id)+" × "+i.n,b:plata(cant(i.id)*i.p)})})}};
@@ -967,7 +968,7 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
     var e=envio();if(e.t)h+="<li"+d()+"><span>"+e.t+"</span><span>"+(e.n?plata(e.n):"—")+"</span></li>";
     h+='<li class="total"'+d()+'><span>Total</span><span>'+plata(x.total+e.n)+"</span></li>";
     pintarPago(x.total+e.n);
-    $("ticket-dia").textContent=dia().c; $("resumen").innerHTML=h;
+    $("ticket-dia").textContent=dia().c; $("resumen").innerHTML=h;if($("para-dia-t"))$("para-dia-t").textContent=dia().v;
     $("ticket-pie").textContent=x.ahorro?"Ahorrás "+plata(x.ahorro):"¡Gracias por tu pedido!";
     if(socio){if(!$("nombre").value)$("nombre").value=socio.nombre;if(!$("telefono").value)$("telefono").value=socio.cel}}
   function listaTexto(){var x=cuenta(),l=[],e=envio();
@@ -976,7 +977,7 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
     l.push("\nTotal: "+plata(x.total+e.n));return l.join("\n").replace(/^\n/,"")}
   /* debajo de "¿Cómo pagás?": qué pasa con cada forma de pago */
   function pintarPago(total){var n=$("nota-pago");if(!n)return;
-    n.textContent=marcado("pago")==="Efectivo"?"Pagás en efectivo al recibir. Para confirmar el pedido se adelanta una seña del "+SENA+"% ("+plata(redondo(total*SENA/100))+") por transferencia.":
+    n.textContent=marcado("pago")==="Efectivo"?"Pagás en efectivo "+(marcado("entrega")==="Envío"?"al recibir":"al retirar")+". Para confirmar el pedido se adelanta una seña del "+SENA+"% ("+plata(redondo(total*SENA/100))+") por transferencia.":
       "Al hacer el pedido te mostramos el alias para transferir y subir el comprobante."}
   function marcado(nombre){var e=document.querySelector('input[name="'+nombre+'"]:checked');return e?e.value:""}
   function armarMensaje(nro){var l=[nro?"Pedido N° "+nro:"Hola! Quiero hacer un pedido 🥪","",listaTexto(),"","Para el "+dia().v];
@@ -985,9 +986,7 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
     if($("aclaracion").value.trim())l.push("Aclaración: "+$("aclaracion").value.trim());
     return l.join("\n")}
 
-  /* ---- puntos y cuenta ---- */
-  function proximo(p){for(var i=0;i<CANJES.length;i++)if(CANJES[i].pts>p)return CANJES[i];return null}
-  /* los puntos se sacaron hasta tenerlos bien pensados (Agustín, 04/12): solo queda la cuenta */
+  /* ---- cuenta ---- */
   function pintarClub(x){$("abrir-cuenta").innerHTML=socio?"Mi cuenta":"Entrar o registrarme"}
   function pintarCuenta(){
     $("registro").hidden=!!socio; $("socio").hidden=!socio; if(!socio)return;
@@ -995,9 +994,16 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
     $("socio-mail").textContent=socio.mail;
   }
 
-  function ver(v){vista=v;["menu","producto","pedido","listo","cuenta"].forEach(function(k){$("vista-"+k).hidden=(k!==v)});
-    if(v==="menu"&&volverY){window.scrollTo(0,volverY);volverY=0}
+  function ver(v,desdeHist){var antes=vista;
+    /* cada pantalla queda en el historial: el "atrás" del celular vuelve a la tienda en vez de salir del sitio */
+    if(!desdeHist&&v==="menu"&&antes!=="menu"&&history.state&&history.state.miga){history.back();return}
+    if(!desdeHist&&v!=="menu"){try{if(antes==="menu")history.pushState({miga:v},"");else history.replaceState({miga:v},"")}catch(e){}}
+    vista=v;["menu","producto","pedido","listo","cuenta"].forEach(function(k){$("vista-"+k).hidden=(k!==v)});
+    if(v==="menu"&&irDias){irDias=false;volverY=0;var sd=$("dias").closest(".paso");if(sd&&sd.scrollIntoView)sd.scrollIntoView({block:"start"})}
+    else if(v==="menu"&&volverY){window.scrollTo(0,volverY);volverY=0}
     else{var t=document.querySelector(".tienda"); if(t.scrollIntoView) t.scrollIntoView({block:"start"})}}
+  try{history.scrollRestoration="manual"}catch(e){}
+  window.addEventListener("popstate",function(){if(vista!=="menu")ver("menu",true)});
 
   /* ---- la base ---- */
   function pedir(camino,cuerpo){
@@ -1027,7 +1033,7 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
       if(typeof a.whatsapp==="string")WHATSAPP=a.whatsapp.replace(/\D/g,"");
       ["alias","cbu","titular","banco"].forEach(function(k){if(typeof a["pago_"+k]==="string")PAGO[k]=a["pago_"+k]});
       cargando=false;conectada=ponerDias(r[1]);
-      pintarDias();pintarCatalogo();refrescar();
+      pintarDias();pintarCatalogo();pintarTextos();refrescar();
     }).catch(function(){cargando=false;conectada=false;pintarDias();refrescar()})}
     /* comprobante de transferencia: se sube a una carpeta con la clave del pedido y queda anotado */
   function subirComprobante(clave,archivo,aviso,listo){
@@ -1048,21 +1054,28 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
     var tb=$("transferir");if(tb){tb.hidden=!(clave&&monto>0&&(PAGO.alias||PAGO.cbu));
     if(!tb.hidden){$("tr-titulo").textContent=ef?"Seña para confirmar tu pedido":"Para pagar por transferencia";
       $("tr-total").textContent=plata(monto);$("tr-que").textContent=ef?"Transferí la seña de ":"Transferí ";
-      $("tr-resto").hidden=!ef;$("tr-resto").textContent=ef?"El resto ("+plata(r.total-r.sena)+") lo pagás en efectivo al recibir.":"";
+      $("tr-resto").hidden=!ef;$("tr-resto").textContent=ef?"El resto ("+plata(r.total-r.sena)+") lo pagás en efectivo "+(r.retiro?"al retirar":"al recibir")+".":"";
       $("tr-alias").textContent=PAGO.alias||"—";$("tr-cbu").textContent=PAGO.cbu||"—";$("tr-titular").textContent=[PAGO.titular,PAGO.banco].filter(Boolean).join(" · ")||"—";$("tr-aviso").textContent="";tb.dataset.clave=clave}}
+    if(clave&&numero)try{localStorage.setItem("miga-ultimo",JSON.stringify({n:numero,c:clave,f:dia().fecha}))}catch(e){}
+    pintarUltimo();
     $("mensaje").textContent=msj;var sg=$("seguir");sg.hidden=!clave;$("seguir-muestra").hidden=!!clave;if(clave)sg.href="pedido/?c="+clave;var w=$("abrir-wa");if(w){w.hidden=!WHATSAPP;w.href="https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent((BASE?"Hola! Te escribo por mi pedido. ":"")+msj)}ver("listo")}
+  /* el último pedido hecho desde este celular: un acceso arriba para ver cómo va (hasta el día después de la entrega) */
+  function pintarUltimo(){var a=$("mi-ultimo");if(!a)return;var u=null;try{u=JSON.parse(localStorage.getItem("miga-ultimo")||"null")}catch(e){}
+    var ayer=new Date(Date.now()-864e5).toLocaleDateString("en-CA",{timeZone:"America/Argentina/Buenos_Aires"});
+    if(!u||!u.c||!/^[0-9a-f-]{36}$/i.test(u.c)||(u.f&&u.f<ayer)){a.hidden=true;return}
+    a.hidden=false;a.href="pedido/?c="+u.c;a.textContent="📦 Tu pedido N° "+u.n+" · ver cómo va →"}
   /* textos de retiro y envío con los valores de la base */
   function pintarEntrega(){if($("retiro-txt"))$("retiro-txt").textContent="Lo retiro en "+RETIRO;if($("envio-vl"))$("envio-vl").textContent=plata(ENVIO_VL)}
 
   /* ---- arranque ---- */
   try{var g0=JSON.parse(localStorage.getItem("miga-pedido3")||"null");
     if(g0)ITEMS.forEach(function(i){var c=Math.floor(g0[i.id]);if(c>0)q[i.id]=Math.min(96,c)})}catch(e){}
-  if(!BASE)try{var s0=JSON.parse(localStorage.getItem("miga-socio")||"null");if(s0&&s0.nombre)socio={nombre:String(s0.nombre).slice(0,40),mail:String(s0.mail||"").slice(0,80),cel:String(s0.cel||"").slice(0,20),ofertas:!!s0.ofertas,puntos:Math.max(0,Math.floor(s0.puntos)||0)}}catch(e){}
+  if(!BASE)try{var s0=JSON.parse(localStorage.getItem("miga-socio")||"null");if(s0&&s0.nombre)socio={nombre:String(s0.nombre).slice(0,40),mail:String(s0.mail||"").slice(0,80),cel:String(s0.cel||"").slice(0,20),ofertas:!!s0.ofertas}}catch(e){}
   /* en la computadora el botón de pedir vive dentro de "Tu pedido"; en el celular, abajo de todo */
   var GRANDE=window.matchMedia?window.matchMedia("(min-width:1000px)"):null;
   function ubicarBarra(){var b=$("barra"),donde=GRANDE&&GRANDE.matches?$("caja"):$("vista-menu");if(b.parentNode!==donde)donde.appendChild(b)}
   ubicarBarra();if(GRANDE){if(GRANDE.addEventListener)GRANDE.addEventListener("change",ubicarBarra);else if(GRANDE.addListener)GRANDE.addListener(ubicarBarra)}
-  pintarDias(); pintarCatalogo(); refrescar();
+  pintarDias(); pintarCatalogo(); pintarTextos(); pintarUltimo(); refrescar();
   setInterval(reloj,1000);
   cargar();
 
@@ -1083,6 +1096,8 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
     if(e.target.closest("[data-vaciar]")){q={};refrescar();return}
     if(p){abrirProducto(p.dataset.prod);return}
     var v=e.target.closest("[data-ver]");if(v){ver(v.dataset.ver);return}
+    if(e.target.closest("[data-mas-dias]")){todosDias=true;pintarDias();return}
+    if(e.target.closest("[data-cambiar-dia]")){irDias=true;ver("menu");return}
     var d=e.target.closest("[data-dia]");if(d&&!d.disabled){diaSel=d.dataset.dia;pintarDias();refrescar()}
   });
   document.querySelectorAll("[data-tab]").forEach(function(b){b.addEventListener("click",function(){
@@ -1103,17 +1118,12 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
     sesionViva().then(function(s){if(!s){socio=null;pintarCuenta();refrescar();return}
       var h={apikey:BASE.clave,Authorization:"Bearer "+s.a,"Content-Type":"application/json"};
       return fetch(BASE.url+"/auth/v1/user",{headers:h}).then(function(r){return r.ok?r.json():null}).then(function(u){if(!u)return;
-        var d=u.user_metadata||{};socio={nombre:String(d.nombre||"").slice(0,40)||"vos",apellido:String(d.apellido||"").slice(0,40),mail:String(u.email||""),cel:String(d.celular||"").slice(0,30),real:true,puntos:0};
+        var d=u.user_metadata||{};socio={nombre:String(d.nombre||"").slice(0,40)||"vos",apellido:String(d.apellido||"").slice(0,40),mail:String(u.email||""),cel:String(d.celular||"").slice(0,30),real:true};
         pintarCuenta();refrescar();
         if(llega){$("bienvenida").hidden=false;$("bienvenida").textContent="¡Listo, "+socio.nombre+"! Tu cuenta ya está activa. Armá tu pedido cuando quieras."}
         fetch(BASE.url+"/rest/v1/rpc/es_dueno",{method:"POST",headers:h,body:"{}"}).then(function(r){return r.ok?r.json():false}).then(function(ok){$("ir-panel").hidden=!ok}).catch(function(){})})}).catch(function(){})}
   cargarSocio();
   $("abrir-cuenta").addEventListener("click",abrirCuenta);
-  $("registro").addEventListener("submit",function(e){e.preventDefault();var n=$("reg-nombre").value.trim(),m=$("reg-mail").value.trim(),c=$("reg-cel").value.trim(),falta="";
-    if(!n)falta="Falta tu nombre.";else if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m))falta="Revisá tu mail: tiene que ser como nombre@gmail.com.";
-    $("reg-error").hidden=!falta;$("reg-error").textContent=falta;if(falta)return;
-    socio={nombre:n.slice(0,40),mail:m.slice(0,80),cel:c.slice(0,20),ofertas:$("reg-ofertas").checked,puntos:0};try{localStorage.setItem("miga-socio",JSON.stringify(socio))}catch(x){}
-    pintarCuenta();refrescar()});
   $("salir").addEventListener("click",function(){
     if(BASE&&SES){try{fetch(BASE.url+"/auth/v1/logout",{method:"POST",headers:{apikey:BASE.clave,Authorization:"Bearer "+SES.a}}).catch(function(){})}catch(x){}
       try{localStorage.removeItem("miga-panel")}catch(x){} SES=null;$("ir-panel").hidden=true}
@@ -1121,7 +1131,7 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
   document.querySelectorAll('input[name="entrega"],input[name="zona"],input[name="pago"]').forEach(function(r){r.addEventListener("change",function(){$("campo-dir").hidden=marcado("entrega")!=="Envío";if(vista==="pedido")pintarResumen(false)})});
   pintarEntrega();
   $("copiar").addEventListener("click",function(){var b=this,t=listaTexto();
-    var ok=function(){b.textContent="Lista copiada";setTimeout(function(){b.textContent="Copiar la lista para mandar al grupo"},1800)};
+    var ok=function(){b.textContent="Lista copiada";setTimeout(function(){b.textContent="Copiar el detalle del pedido"},1800)};
     try{navigator.clipboard.writeText(t).then(ok,function(){b.textContent="No se pudo copiar"})}catch(e){b.textContent="No se pudo copiar"}});
   if($("transferir")){
     $("transferir").addEventListener("click",function(e){var b=e.target.closest("[data-copiar]");if(b)copiar(b,b.dataset.copiar==="alias"?PAGO.alias:b.dataset.copiar==="cbu"?PAGO.cbu:"")});

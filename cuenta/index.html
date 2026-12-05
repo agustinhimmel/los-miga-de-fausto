@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Mi cuenta · Los Miga de Fausto</title>
+<script>try{var t=localStorage.getItem("miga-tema");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+
 <meta name="theme-color" content="#d5202c">
 <link rel="icon" type="image/png" href="../img/fausto.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,10 +20,14 @@
   --display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
   --texto:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
 }
-@media (prefers-color-scheme: dark){ :root{
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
   --pan:#120a0b; --papel:#1c1012; --tinta:#f8f0ef; --tinta2:#b9a3a4; --linea:#38262a;
   --rojo:#ff5a63; --rojo-suave:#3a171b; --verde:#7fd0ac; --verde-suave:#16302a; --wa:#2fbf71;
   --ambar:#f2c230; --ambar-suave:#3a2e10; --azul:#8fc0f5; --azul-suave:#14283d; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --pan:#120a0b; --papel:#1c1012; --tinta:#f8f0ef; --tinta2:#b9a3a4; --linea:#38262a;
+  --rojo:#ff5a63; --rojo-suave:#3a171b; --verde:#7fd0ac; --verde-suave:#16302a; --wa:#2fbf71;
+  --ambar:#f2c230; --ambar-suave:#3a2e10; --azul:#8fc0f5; --azul-suave:#14283d; color-scheme:dark }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--pan);color:var(--tinta);font:16px/1.45 var(--texto)}
@@ -34,7 +40,7 @@ h1,h2,h3{font-family:var(--display);margin:0;line-height:1.1}
 .cab .a-ajustes{background:none;border:1px solid var(--linea);border-radius:999px;padding:6px 12px;font-size:13px;color:var(--tinta);font-weight:600;cursor:pointer;white-space:nowrap}
 .cab .a-ajustes.definir{border-color:var(--ambar);color:var(--ambar)}
 .cab .a-ajustes.definir.listo{border-color:var(--linea);color:var(--tinta2)}
-@media (max-width:520px){.cab .txt{display:none}.cab h1{font-size:17px;min-width:0}.cab{gap:6px}.cab .a-ajustes,.cab button{padding:6px 9px}.cab a.a-tienda{border:1px solid var(--linea);border-radius:999px;padding:5px 9px;font-size:15px;line-height:1.2;text-decoration:none}.cab a.a-tienda .ico{display:inline}}
+@media (max-width:520px){.cab .txt{display:none}.cab h1{font-size:17px;min-width:0}.cab{gap:6px}.cab .a-ajustes,.cab button{padding:6px 9px}.cab a.a-tienda{border:1px solid var(--linea);border-radius:999px;padding:5px 9px;font-size:15px;line-height:1.2;text-decoration:none}.cab a.a-tienda .ico{display:inline}.cab:has(#salir[hidden]) a.a-tienda .txt{display:inline}.cab:has(#salir[hidden]) a.a-tienda .ico{display:none}.cab:has(#salir[hidden]) a.a-tienda{font-size:13px;padding:6px 12px}}
 @media (max-width:400px){.cab h1{font-size:15px;white-space:nowrap}.cab img{width:32px;height:32px}.cab{gap:5px}.cab .a-ajustes,.cab button{padding:6px 7px}.cab a.a-tienda{padding:5px 7px}}
 .comp{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--ambar-suave);color:var(--ambar);border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:14px;font-weight:600}
 .comp.ok{background:var(--verde-suave);color:var(--verde)}
@@ -42,6 +48,9 @@ h1,h2,h3{font-family:var(--display);margin:0;line-height:1.1}
 .enlace-cal{display:block;text-align:center;font-size:13px;color:var(--tinta2);margin-top:10px}
 .cab .a-tienda{font-size:13px;color:var(--tinta2);font-weight:600;white-space:nowrap}
 .cab .a-tienda .ico{display:none}
+.tilde-ofertas{display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;align-items:start;font-size:14px;margin:4px 0 12px}
+.tilde-ofertas input{width:20px;height:20px;margin:0;accent-color:var(--rojo)}
+.tilde-ofertas[hidden]{display:none}
 .cab button{background:none;border:1px solid var(--linea);border-radius:999px;padding:6px 12px;font-size:13px;color:var(--tinta2);cursor:pointer}
 .tarjeta{background:var(--papel);border:1px solid var(--linea);border-radius:16px;padding:16px;margin-bottom:12px}
 .tarjeta h2{font-size:18px;margin-bottom:10px}
@@ -50,7 +59,8 @@ h1,h2,h3{font-family:var(--display);margin:0;line-height:1.1}
 .campo label{font-size:13px;font-weight:600}
 .campo input{border:1px solid var(--linea);background:var(--pan);border-radius:12px;padding:12px;width:100%}
 .boton{display:block;width:100%;border:0;border-radius:12px;padding:13px 14px;background:var(--rojo);color:#fff;font-weight:700;cursor:pointer;text-align:center;text-decoration:none}
-@media (prefers-color-scheme: dark){.boton{color:#1a0406}}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .boton{color:#fff}}
+:root[data-theme="dark"] .boton{color:#fff}
 .boton:disabled{opacity:.55}
 .boton.suave{background:var(--pan);color:var(--tinta);border:1px solid var(--linea)}
 .boton.wa{background:var(--wa);color:#fff}
@@ -217,6 +227,7 @@ details .dos{margin-top:8px}
     <div class="campo" id="campo-clave2" hidden><label for="clave2">Repetí la contraseña</label>
       <div class="con-ver"><input id="clave2" type="password" autocomplete="new-password"><button type="button" class="ver" data-verclave="clave2">Ver</button></div>
       <small class="chica" id="coincide"></small></div>
+    <label class="tilde-ofertas" id="campo-ofertas" hidden><input type="checkbox" id="ofertas"><span>Quiero recibir ofertas y promociones por mail.</span></label>
     <p class="error" id="entrada-error" hidden></p>
     <p class="aviso-ok" id="entrada-ok" hidden></p>
     <button class="boton" type="submit" id="entrada-b">Entrar</button>
@@ -448,12 +459,12 @@ details .dos{margin-top:8px}
     .catch(function(){$("espera-mail").hidden=true;if(S){$("salir").hidden=false;$("adentro").hidden=false;$("falla").hidden=false;$("falla").textContent="No pudimos conectar. Revisá la conexión y recargá."}})}
   /* modos: entrar, crear, olvide (pedir el mail para cambiarla) y nueva (elegir contraseña nueva, viniendo del mail) */
   var modoActual="entrar",AQUI=location.origin+location.pathname;
-  var MODOS={entrar:["Entrar","","Entrar"],crear:["Crear mi cuenta","Te va a llegar un mail para confirmarla.","Crear mi cuenta"],
+  var MODOS={entrar:["Entrar","","Entrar"],crear:["Crear mi cuenta","Es opcional: podés pedir sin cuenta. Con tu cuenta, tu nombre y tu celular se completan solos en cada pedido. Te va a llegar un mail para confirmarla.","Crear mi cuenta"],
     olvide:["Recuperar mi contraseña","Poné tu mail y te mandamos un enlace para elegir una contraseña nueva.","Mandarme el enlace"],
     nueva:["Elegí tu contraseña nueva","","Guardar la contraseña"]};
   function modo(m){modoActual=m;var x=MODOS[m],crea=m==="crear",nueva=m==="nueva";
     $("entrada-t").textContent=x[0];$("entrada-sub").textContent=x[1];$("entrada-sub").hidden=!x[1];$("entrada-b").textContent=x[2];
-    $("campo-nombre").hidden=!crea;$("campo-cel").hidden=!crea;$("campo-mail").hidden=nueva;
+    $("campo-nombre").hidden=!crea;$("campo-cel").hidden=!crea;$("campo-ofertas").hidden=!crea;$("campo-mail").hidden=nueva;
     $("campo-clave").hidden=m==="olvide";$("campo-clave2").hidden=!(crea||nueva);$("clave-ayuda").hidden=!(crea||nueva);
     $("clave-l").textContent=nueva?"Contraseña nueva":"Contraseña";$("clave").autocomplete=crea||nueva?"new-password":"current-password";
     $("olvide").hidden=m!=="entrar";$("modo").hidden=nueva;$("reenviar").hidden=true;
@@ -500,7 +511,7 @@ details .dos{margin-top:8px}
     if(modoActual==="entrar"){ficha("password",{email:m,password:c}).then(function(){$("entrada-b").disabled=false;$("clave").value="";adentro()},function(er){
       if(er.codigo==="email_not_confirmed"){mal("Todavía no confirmaste tu mail. Abrí el mail que te mandamos y tocá el enlace.");$("reenviar").hidden=false}
       else mal(porque(er,"El mail o la contraseña no coinciden."))});return}
-    if(modoActual==="crear"){cuenta("signup?redirect_to="+encodeURIComponent(AQUI),{email:m,password:c,data:{nombre:n.slice(0,50),apellido:ap.slice(0,50),celular:t.slice(0,30)}}).then(function(j){
+    if(modoActual==="crear"){cuenta("signup?redirect_to="+encodeURIComponent(AQUI),{email:m,password:c,data:{nombre:n.slice(0,50),apellido:ap.slice(0,50),celular:t.slice(0,30),ofertas:$("ofertas").checked}}).then(function(j){
         if(j.access_token){guardar(j);$("entrada-b").disabled=false;adentro();return}
         if(j.identities&&j.identities.length===0){modo("entrar");mal("Ese mail ya tiene una cuenta. Entrá con tu contraseña o tocá \"Olvidé mi contraseña\".");return}
         modo("entrar");$("mail").value=m;bien("¡Cuenta creada! Te mandamos un mail a "+m+" para confirmarla. Abrilo y tocá el enlace (fijate en spam si no lo ves).");$("reenviar").hidden=false},
@@ -637,7 +648,8 @@ details .dos{margin-top:8px}
 .ayuda summary{cursor:pointer;font-size:15px}
 .ayuda .lista-alertas li{align-items:flex-start}
 :root{--s1:#2a78d6;--s2:#eb6834;--s3:#1baf7a;--s4:#eda100;--s5:#e87ba4}
-@media (prefers-color-scheme: dark){:root{--s1:#3987e5;--s2:#d95926;--s3:#199e70;--s4:#c98500;--s5:#d55181}}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--s1:#3987e5;--s2:#d95926;--s3:#199e70;--s4:#c98500;--s5:#d55181}}
+:root[data-theme="dark"]{--s1:#3987e5;--s2:#d95926;--s3:#199e70;--s4:#c98500;--s5:#d55181}
 /* precio, costo y lo que deja: cada uno con su color */
 .c-precio{font-weight:800;font-size:16px;color:var(--tinta)}
 .c-costo{color:var(--ambar);font-weight:600}

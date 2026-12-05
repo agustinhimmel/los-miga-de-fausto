@@ -6,6 +6,8 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <title>Tu pedido · Los Miga de Fausto</title>
+<script>try{var t=localStorage.getItem("miga-tema");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+
 <meta name="theme-color" content="#d5202c">
 <link rel="icon" type="image/png" href="../img/fausto.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,9 +21,12 @@
   --display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
   --texto:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
 }
-@media (prefers-color-scheme: dark){ :root{
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
   --pan:#120a0b; --papel:#1c1012; --tinta:#f8f0ef; --tinta2:#b9a3a4; --linea:#38262a;
   --rojo:#ff5a63; --rojo-suave:#3a171b; --wa:#2fbf71; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --pan:#120a0b; --papel:#1c1012; --tinta:#f8f0ef; --tinta2:#b9a3a4; --linea:#38262a;
+  --rojo:#ff5a63; --rojo-suave:#3a171b; --wa:#2fbf71; color-scheme:dark }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--pan);color:var(--tinta);font:16px/1.45 var(--texto)}
@@ -33,7 +38,8 @@ h1,h2{font-family:var(--display);margin:0;line-height:1.08}
 .tarjeta{background:var(--papel);border:1px solid var(--linea);border-radius:18px;padding:18px;margin-bottom:12px}
 .chica{font-size:13px;color:var(--tinta2);margin:0}
 .ahora{background:var(--rojo);color:#fff;border:0}
-@media (prefers-color-scheme: dark){.ahora{background:#7d0c15}}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .ahora{background:#7d0c15}}
+:root[data-theme="dark"] .ahora{background:#7d0c15}
 .ahora .chica{color:rgba(255,255,255,.82)}
 .ahora h1{font-size:30px;margin:6px 0 8px}
 .ahora p{margin:0}
@@ -119,7 +125,7 @@ h1,h2{font-family:var(--display);margin:0;line-height:1.08}
   var clave=(new URLSearchParams(location.search).get("c")||"").trim();
   var DL=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
   function fecha(f){var a=f.split("-"),d=new Date(+a[0],a[1]-1,+a[2]);return DL[d.getDay()]+" "+(+a[2])+"/"+(+a[1])}
-  function nada(t){$("espera").hidden=false;$("todo").hidden=true;$("espera").innerHTML='<p class="chica"></p>';$("espera").firstChild.textContent=t}
+  function nada(t){$("espera").hidden=false;$("todo").hidden=true;$("espera").innerHTML='<p class="chica" style="margin-bottom:14px"></p><a class="boton suave" href="../">Volver a la tienda</a>';$("espera").firstChild.textContent=t}
   var mapa=null,marca=null,reloj=null,DATOS_PAGO={};
   /* comprobante de transferencia: se sube a una carpeta con la clave del pedido y queda anotado */
   function subirComprobante(clave,archivo,aviso,listo){
@@ -175,7 +181,7 @@ h1,h2{font-family:var(--display);margin:0;line-height:1.08}
     if(sena&&!p.cobrado)$("pago").textContent="Total · "+(p.sena_ok?"seña paga, el resto ($"+(p.total-p.sena).toLocaleString("es-AR")+") en efectivo":"en efectivo, con seña");
     $("pagar-datos").hidden=!!(listo||p.comprobante);
     $("p-alias").textContent=tr.alias||"—";$("p-cbu").textContent=tr.cbu||"—";$("p-titular").textContent=[tr.titular,tr.banco].filter(Boolean).join(" · ");
-    if(!$("p-aviso").dataset.fijo)$("p-aviso").textContent=p.cobrado?"Ya recibimos tu pago. ¡Gracias!":sena&&p.sena_ok?"Ya recibimos la seña. El resto lo pagás en efectivo al recibir.":p.comprobante?"✓ Recibimos tu comprobante. Te avisamos cuando confirmemos el pago.":"";
+    if(!$("p-aviso").dataset.fijo)$("p-aviso").textContent=p.cobrado?"Ya recibimos tu pago. ¡Gracias!":sena&&p.sena_ok?"Ya recibimos la seña. El resto lo pagás en efectivo "+(envio?"al recibir.":"al retirar."):p.comprobante?"✓ Recibimos tu comprobante. Te avisamos cuando confirmemos el pago.":"";
     pintarMapa(p.reparto);
     clearTimeout(reloj);
     if(p.estado!=="entregado"&&p.estado!=="cancelado")reloj=setTimeout(buscar,p.estado==="en_camino"?10000:30000)}
@@ -187,7 +193,11 @@ h1,h2{font-family:var(--display);margin:0;line-height:1.08}
       .catch(function(){if($("todo").hidden)nada("No pudimos conectar. Revisá tu conexión y recargá la página.");clearTimeout(reloj);reloj=setTimeout(buscar,15000)})}
   $("pagar").addEventListener("click",function(e){var b=e.target.closest("[data-copiar]");if(b)copiar(b,DATOS_PAGO[b.dataset.copiar]||"")});
   $("p-archivo").addEventListener("change",function(){var av=$("p-aviso");subirComprobante(clave,this.files[0],av,function(){$("pagar-datos").hidden=true;buscar()});this.value=""});
-  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(clave))nada("Falta el enlace del pedido. Abrilo desde el mensaje que te mandamos.");
+  var UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  /* sin enlace: si el pedido se hizo desde este celular, se abre ese */
+  if(!clave){try{var u=JSON.parse(localStorage.getItem("miga-ultimo")||"null");if(u&&UUID.test(u.c||"")){location.replace("?c="+u.c);return}}catch(e){}
+    nada("Para ver tu pedido, abrí el enlace que te dimos al hacerlo. Si no lo tenés, escribinos por WhatsApp y te lo pasamos.")}
+  else if(!UUID.test(clave))nada("No encontramos ese pedido. Revisá que el enlace esté completo.");
   else buscar();
 })();
 </script>
