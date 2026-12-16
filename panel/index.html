@@ -375,6 +375,8 @@ details .dos{margin-top:8px}
     if(p.entrega==="envio")h+="<li><span>"+(p.zona==="otra"?"Envío a otra zona: a coordinar con el cliente":"Envío a Vicente López")+"</span><span>"+(p.costo_envio?plata(p.costo_envio):"—")+"</span></li>";
     h+='</ul><div class="total"><span>Total · '+p.sandwiches+' sándwiches</span><span>'+plata(p.total)+'</span></div><div class="acciones">';
     if(s)h+='<button type="button" class="boton" data-estado="'+s[0]+'" data-id="'+p.id+'">'+s[1]+'</button>';
+    if(p.estado!=="cancelado"&&p.estado!=="nuevo")h+=p.produccion_ok?'<div class="comp ok"><span>🥪 Producción lista: ya se descontó del stock.</span><button type="button" class="boton suave" data-prodped="0" data-id="'+p.id+'">Deshacer</button></div>':
+      '<button type="button" class="boton suave prod-lista" data-prodped="1" data-id="'+p.id+'">🥪 Producción lista</button><p class="chica" style="margin:4px 0 0">Tocalo cuando ya hiciste todo lo de este pedido: descuenta del stock lo que lleva.</p>';
     var sena=p.pago==="efectivo"&&p.sena>0;
     if(sena)h+='<div class="comp'+(p.sena_ok||p.cobrado?" ok":"")+'"><span>💵 Seña de '+plata(p.sena)+' por transferencia · '+(p.sena_ok?"confirmada. Resto en efectivo: "+plata(p.total-p.sena):p.comprobante?"mandó el comprobante":"todavía no la mandó")+'</span>'+
       (p.sena_ok||p.cobrado?"":'<label class="cobro"><input type="checkbox" data-sena="'+p.id+'">Confirmar seña</label>')+'</div>';
@@ -549,6 +551,10 @@ details .dos{margin-top:8px}
   function afuera2(){$("entrada").hidden=false;$("adentro").hidden=true;$("nav").hidden=true;$("salir").hidden=true;$("espera-mail").hidden=true;$("titulo").textContent="Los Miga de Fausto"}
   $("salir").addEventListener("click",afuera);
   document.addEventListener("click",function(e){
+    var pd=e.target.closest("[data-prodped]");
+    if(pd){var hecha=pd.dataset.prodped==="1";if(!hecha&&!confirm("¿Deshacer? Vuelve al stock lo que se había descontado por este pedido."))return;pd.disabled=true;
+      llamar("rpc/produccion_de_pedido",{cuerpo:{p_pedido:pd.dataset.id,p_hecha:hecha}}).then(function(){var p=pedidos.filter(function(x){return x.id===pd.dataset.id})[0];if(p)p.produccion_ok=hecha;pintar();if(window.MIGA&&MIGA.alCambiarStock)MIGA.alCambiarStock()},
+        function(er){pd.disabled=false;$("falla").hidden=false;$("falla").textContent=er&&er.dicho?er.dicho:"No se pudo anotar la producción. Probá de nuevo."});return}
     var ir=e.target.closest("[data-ir]"),d=e.target.closest("[data-dia]"),es=e.target.closest("[data-estado]");
     if(ir){vista=ir.dataset.ir;if(ir.closest(".kpi.alerta")){fEstado="nuevo";fDia="todos"}pintar();window.scrollTo(0,0);return}
     if(d){vista="pedidos";fEstado="activos";fDia=d.dataset.dia;pintar();window.scrollTo(0,0);return}
@@ -792,6 +798,7 @@ details .dos{margin-top:8px}
   var M=window.MIGA,$=M.$,esc=M.esc,plata=M.plata;
   var ins=[],porId={},formula={},receta={},compras=[],prods=[],consultas=[],comentarios=[];
   var est={prod:null,tab:"insumos",periodo:30,demo:false,form:null,insumo:null,medida:"v",rk:"general",rkPor:"v"},forzar=true;
+  M.alCambiarStock=function(){forzar=true};
   var CAT={clasicos:"Clásicos",especiales:"Especiales",combos:"Combos",picadas:"Picadas",bebidas:"Bebidas"},CATS=["clasicos","especiales","combos","picadas","bebidas"];
   var DSEM=["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"];
   var nro=function(v,d){return (+v).toLocaleString("es-AR",{maximumFractionDigits:d==null?0:d,minimumFractionDigits:0})};
@@ -1037,7 +1044,7 @@ details .dos{margin-top:8px}
       return '<tr><td><b>'+esc(p.nombre)+'</b></td><td class="num">'+a.armadas+'</td><td class="num">'+a.armadas*p.rinde+'</td><td>'+(a.limite?esc(a.limite.nombre)+' <small class="chica">(quedan '+cant(Math.max(0,a.limite.stock),a.limite.unidad)+')</small>':"—")+'</td></tr>'}).join("")+'</table><p class="g-nota">Cada fila es por separado: si hacés de un gusto, baja lo que queda para los otros.</p></div>';
     if(est.tab==="preparaciones")h+=preps.map(function(i){var ed=editorComp(formula[i.id]||[],"formula",i.id,"Cantidad");
       return '<div class="tarjeta"><div class="dia-cab"><h2>'+esc(i.nombre)+'</h2><small>rinde '+cant(i.rendimiento||0,i.unidad)+" · sale "+plata(ed.total)+" · "+porUnidad(i)+'</small></div>'+(i.nota?'<p class="chica" style="margin:6px 0">'+esc(i.nota)+'</p>':"")+ed.html+'<div class="g-acc" style="margin-top:10px"><button type="button" class="mini" data-editar="'+i.id+'">Cambiar nombre o rendimiento</button></div></div>'}).join("")||'<div class="tarjeta"><p class="chica">No hay preparaciones cargadas.</p></div>';
-    if(est.tab==="movimientos"){var mov=compras.map(function(c){return {f:c.fecha,t:"Compra",n:(porId[c.insumo_id]||{}).nombre,d:"+"+cant(c.cantidad,(porId[c.insumo_id]||{}).unidad),p:plata(c.total),k:c.creado}}).concat(prods.map(function(c){return {f:c.fecha,t:"Producción",n:(M.datos().productos[c.producto_id]||{}).nombre,d:nro(c.armadas*((M.datos().productos[c.producto_id]||{}).rinde||6),0)+" sándwiches",p:"",k:c.creado}})).sort(function(a,b){return b.k.localeCompare(a.k)});
+    if(est.tab==="movimientos"){var mov=compras.map(function(c){return {f:c.fecha,t:"Compra",n:(porId[c.insumo_id]||{}).nombre,d:"+"+cant(c.cantidad,(porId[c.insumo_id]||{}).unidad),p:plata(c.total),k:c.creado}}).concat(prods.map(function(c){return {f:c.fecha,t:"Producción",n:(M.datos().productos[c.producto_id]||{}).nombre,d:(function(pp){return nro(c.armadas*(pp.rinde||6),0)+(pp.tipo==="gusto"?" sándwiches":" un")})(M.datos().productos[c.producto_id]||{})+(c.nota?" · "+c.nota:""),p:"",k:c.creado}})).sort(function(a,b){return b.k.localeCompare(a.k)});
       h+='<div class="tarjeta">'+(mov.length?'<div class="rueda"><table class="tabla"><tr><th>Fecha</th><th>Movimiento</th><th>Qué</th><th class="num">Cantidad</th><th class="num">Pagaste</th></tr>'+mov.map(function(m){return '<tr><td>'+M.fechaCorta(m.f)+'</td><td><span class="pill '+(m.t==="Compra"?"bien":"gris")+'">'+m.t+'</span></td><td>'+esc(m.n||"")+'</td><td class="num">'+m.d+'</td><td class="num">'+m.p+'</td></tr>'}).join("")+'</table></div>':'<p class="chica">Todavía no anotaste compras ni producción.</p>')+'</div>'}
     el.innerHTML=h};
 
