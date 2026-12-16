@@ -165,6 +165,7 @@ button{cursor:pointer}
 .sello.promo{background:var(--rojo);color:#fff}
 .combo .tag.promo{background:var(--rojo);color:#fff}
 .tab-promo{color:var(--rojo)!important}
+.tabs button.tab-combo{color:var(--rojo)}.combo-pista{background:color-mix(in srgb,var(--rojo) 12%,transparent);border:1.5px solid color-mix(in srgb,var(--rojo) 35%,transparent);color:var(--tinta)!important;border-radius:12px;padding:10px 12px;font-weight:600}.combo-pista b{color:var(--rojo)}
 .ficha .precio s{color:var(--tinta2);font-weight:500;font-size:.85em;margin-right:4px}
 .sello.top{background:var(--mostaza);color:#2a2205}
 .sello.veggie{background:#1f6b4f;color:#fff}
@@ -621,17 +622,17 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
           </div>
           <div class="tabs" role="tablist" aria-label="Qué querés pedir">
             <button type="button" role="tab" data-tab="promos" aria-selected="false" hidden class="tab-promo">🔥 Promos</button>
-            <button type="button" role="tab" data-tab="clasicos" aria-selected="true">Clásicos</button>
+            <button type="button" role="tab" data-tab="combos" aria-selected="true" class="tab-combo">⭐ Combos</button>
+            <button type="button" role="tab" data-tab="clasicos" aria-selected="false">Clásicos</button>
             <button type="button" role="tab" data-tab="especiales" aria-selected="false">Especiales</button>
-            <button type="button" role="tab" data-tab="combos" aria-selected="false">Combos</button>
             <button type="button" role="tab" data-tab="picadas" aria-selected="false">Picadas</button>
             <button type="button" role="tab" data-tab="bebidas" aria-selected="false">Bebidas</button>
           </div>
         </div>
         <div class="panel" id="panel-promos" hidden><p class="pista">Descuentos por tiempo limitado.</p><div id="lista-promos"></div></div>
-        <div class="panel" id="panel-clasicos"><p class="pista">Tocá uno para verlo. El + lo suma al pedido.</p><p class="pista escala" data-escala hidden></p><div class="fichas" id="lista-clasicos"></div></div>
+        <div class="panel" id="panel-clasicos" hidden><p class="pista">Tocá uno para verlo. El + lo suma al pedido.</p><p class="pista escala" data-escala hidden></p><div class="fichas" id="lista-clasicos"></div></div>
         <div class="panel" id="panel-especiales" hidden><p class="pista">Las recetas de la casa.</p><p class="pista escala" data-escala hidden></p><div class="fichas" id="lista-especiales"></div></div>
-        <div class="panel" id="panel-combos" hidden><p class="pista">Ya armados y con descuento.</p><p class="pista escala" data-beb hidden></p><div class="combos" id="lista-combos"></div></div>
+        <div class="panel" id="panel-combos"><p class="pista combo-pista">🔥 Ya armados y <b>más baratos que sueltos</b>. Elegí uno y listo.</p><p class="pista escala" data-beb hidden></p><div class="combos" id="lista-combos"></div></div>
         <div class="panel" id="panel-picadas" hidden><p class="pista">Quesos y fiambres en su box, listos para servir.</p><div class="combos" id="lista-picadas"></div></div>
         <div class="panel" id="panel-bebidas" hidden><p class="pista">Salen bien frías.</p><p class="pista escala" data-beb hidden></p><div class="combos" id="lista-bebidas"></div><p class="aviso18">Las bebidas con alcohol se venden solo a mayores de 18 años.</p></div>
       </section>
@@ -928,7 +929,7 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
     var pr=ITEMS.filter(function(i){return i.promo}),bp=document.querySelector('[data-tab="promos"]');
     if(bp){bp.hidden=!pr.length;$("lista-promos").innerHTML=pr.filter(function(i){return i.t==="g"}).length?'<div class="fichas">'+pr.filter(function(i){return i.t==="g"}).map(ficha).join("")+'</div>':"";
       $("lista-promos").innerHTML+='<div class="combos" style="margin-top:12px">'+pr.filter(function(i){return i.t!=="g"}).map(fila).join("")+'</div>';
-      if(!pr.length&&bp.getAttribute("aria-selected")==="true")document.querySelector('[data-tab="clasicos"]').click()}
+      if(!pr.length&&bp.getAttribute("aria-selected")==="true")document.querySelector('[data-tab="combos"]').click()}
     $("lista-picadas").innerHTML=de("picadas").map(fila).join("");
     var h="",g="";de("bebidas").forEach(function(i){if(i.gr!==g){g=i.gr;h+='<h3 class="subt">'+g+'</h3>'}h+=fila(i)});
     $("lista-bebidas").innerHTML=h;
