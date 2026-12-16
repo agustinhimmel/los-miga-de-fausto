@@ -788,7 +788,7 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
   var CORTE=20, ENVIO_VL=4000, SENA=50, RETIRO="Florida, Vicente López"; /* hora de corte, envío en Vicente López, seña en efectivo (%), zona de retiro */
   var ESCALA=[{desde:12,pct:5},{desde:24,pct:10}];
   var COD=null; /* código de descuento aplicado: {codigo,pct} */
-  var BEB_PCT=10; /* si el pedido lleva un combo, todas las bebidas y postres van con este % menos */
+  var BEB_PCT=0; /* se carga de la base;  si el pedido lleva un combo, todas las bebidas y postres van con este % menos */
   var PAGO={alias:"",cbu:"",titular:"",banco:""}; /* datos para transferir, salen de la base */ /* descuento por cantidad en sueltos */
   var TACHO='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
   var SELLO={top:"★ Top ventas",veggie:"☘ Veggie",esp:"◆ Especial"};
@@ -951,6 +951,9 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
     $("lista-picadas").innerHTML=de("picadas").map(fila).join("");
     var h="",g="";de("bebidas").forEach(function(i){if(i.gr!==g){g=i.gr;h+='<h3 class="subt">'+g+'</h3>'}h+=fila(i)});
     $("lista-bebidas").innerHTML=h;
+    /* pestañas sin nada a la venta (hoy: bebidas) no se muestran */
+    ["clasicos","especiales","picadas","bebidas"].forEach(function(t){var bt=document.querySelector('[data-tab="'+t+'"]');if(!bt)return;var vacia=!de(t).length;bt.hidden=vacia;
+      if(vacia&&bt.getAttribute("aria-selected")==="true")document.querySelector('[data-tab="combos"]').click()});
   }
   function pintarDias(){var h="";
     if(BASE&&!conectada){$("dias").innerHTML='<p class="chica">'+(cargando?"Buscando los lugares…":"No pudimos cargar los días. Recargá la página; si sigue, probá desde el celular u otro navegador (a veces un antivirus o un bloqueador de anuncios lo frena).")+"</p>";$("reloj").textContent="";return}
@@ -1182,7 +1185,7 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
       if(a.minimo_sandwiches>0)MINIMO=a.minimo_sandwiches;if(a.anticipacion_dias>=0)ANTES=a.anticipacion_dias;
       if(a.hora_corte>0)CORTE=a.hora_corte;if(a.envio_vl>=0)ENVIO_VL=a.envio_vl;if(a.sena_pct>=0)SENA=a.sena_pct;if(typeof a.retiro_zona==="string"&&a.retiro_zona)RETIRO=a.retiro_zona;
       pintarEntrega();
-      if(a.descuento_sueltos&&a.descuento_sueltos.length!==undefined)ESCALA=a.descuento_sueltos;if(a.bebida_combo_pct>=0)BEB_PCT=+a.bebida_combo_pct;
+      if(a.descuento_sueltos&&a.descuento_sueltos.length!==undefined)ESCALA=a.descuento_sueltos;if(a.bebida_combo_pct>=0)BEB_PCT=+a.bebida_combo_pct;if(!ITEMS.some(conCombo))BEB_PCT=0; /* sin bebidas a la venta, no se ofrece el descuento */
       if(typeof a.whatsapp==="string")WHATSAPP=a.whatsapp.replace(/\D/g,"");
       ["alias","cbu","titular","banco"].forEach(function(k){if(typeof a["pago_"+k]==="string")PAGO[k]=a["pago_"+k]});
       cargando=false;conectada=ponerDias(r[1]);
