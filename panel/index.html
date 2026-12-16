@@ -428,7 +428,7 @@ details .dos{margin-top:8px}
   /* sube una foto de producto al lugar público 'fotos' y devuelve su dirección */
   function subirFoto(nombre,blob){return (S.v-Date.now()<60000?renovar():Promise.resolve()).then(function(){
       return fetch(BASE.url+"/storage/v1/object/fotos/"+nombre,{method:"POST",headers:{apikey:BASE.clave,Authorization:"Bearer "+S.a,"Content-Type":blob.type||"image/jpeg","Cache-Control":"31536000"},body:blob})})
-    .then(function(r){if(!r.ok)throw new Error("No se pudo subir la foto ("+r.status+")");return BASE.url+"/storage/v1/object/public/fotos/"+nombre})}
+    .then(function(r){if(!r.ok)throw new Error("No se pudo subir ("+r.status+")");return BASE.url+"/storage/v1/object/public/fotos/"+nombre})}
   window.MIGA={$:$,esc:esc,plata:plata,hoy:hoy,masDias:masDias,fechaCorta:fechaCorta,llamar:llamar,produccion:produccion,subirFoto:subirFoto,vistas:{},
     datos:function(){return {pedidos:pedidos,contenido:contenido,productos:productos,dias:dias}},pintar:function(){pintar()},traer:function(){return traer()}};
 
@@ -620,7 +620,9 @@ details .dos{margin-top:8px}
 .graf rect.d:hover{filter:brightness(1.2)}
 .graf rect.z{fill:transparent}
 #g-tip{position:fixed;z-index:50;pointer-events:none;background:var(--tinta);color:var(--pan);font-size:12px;font-weight:600;padding:6px 9px;border-radius:8px;white-space:nowrap;transform:translate(-50%,-130%)}
-.foto-prod{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:14px;display:block;margin:6px 0 4px;background:var(--linea,#eee)}
+.gal-prod{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:8px 0 12px}.gal-it{position:relative;border-radius:12px;overflow:hidden;background:var(--linea,#eee);border:2px solid transparent}.gal-it.princ{border-color:var(--rojo,#d33)}
+.gal-it img,.gal-it video{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#000}.gal-tag{position:absolute;top:6px;left:6px;background:var(--rojo,#d33);color:#fff;font-size:11px;font-weight:800;padding:3px 8px;border-radius:99px}.gal-play{position:absolute;top:30%;left:50%;transform:translate(-50%,-50%);color:#fff;font-size:26px;text-shadow:0 1px 6px #000}
+.gal-acc{display:flex;gap:4px;flex-wrap:wrap;padding:6px}.gal-acc .mini{font-size:12px;padding:4px 8px}
 .demo-aviso{background:var(--ambar-suave);color:var(--ambar);border-radius:14px;padding:12px 14px;font-size:14px;font-weight:600;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .lista-alertas{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:14px}
 .lista-alertas li{display:flex;gap:10px;align-items:baseline}
@@ -953,10 +955,14 @@ details .dos{margin-top:8px}
       '<div class="kpis">'+kpi("Precio de venta",plata(p.precio),"lo que paga el cliente","k-precio")+kpi("Costo",co==null?"—":plata(co),co==null?"falta cargarlo":esGusto?"por sándwich":"por unidad",co==null?"":"k-costo")+kpi("Te deja",co==null?"—":plata(p.precio-co),co==null?"":"por cada uno que vendés",co==null?"":"k-deja")+
       kpi("Margen",pct(m),m==null?"":m>=.55?"sano":m>=.4?"justo":"bajo: revisá el precio",m!=null&&m<.4?"alerta":"")+kpi("Vendidos",vendidos(p.id),(function(v){return v.combos?nro(v.sueltos)+" sueltos · "+nro(v.combos)+" en combos":"en total"})(vendidosDet(p.id)))+'</div><div class="g-grid dos">';
     /* foto */
-    h2+='<div class="tarjeta"><h2>📷 Foto</h2><img class="foto-prod" src="'+esc(foto(p.id))+'" alt="Foto de '+esc(p.nombre)+'">'+
-      '<p class="g-nota">Es la que se ve en la tienda. '+(p.foto_url?"Pusiste una foto propia.":"Es la foto original de la web.")+' Conviene una foto apaisada (más ancha que alta).</p>'+
-      '<div class="g-acc"><label class="boton" style="cursor:pointer">Cambiar foto<input type="file" accept="image/*" data-fotoprod="'+esc(p.id)+'" hidden></label>'+
-      (p.foto_url?'<button type="button" class="mini" data-fotoorig="'+esc(p.id)+'">Volver a la original</button>':"")+'</div><p class="g-nota" id="foto-estado" role="status"></p></div>';
+    var gal=galDe(p);
+    h2+='<div class="tarjeta"><h2>📷 Fotos y video</h2><p class="g-nota" style="margin-top:0">La primera foto es la <b>principal</b>: es la que se ve en la lista de la tienda. Al entrar al producto se ven todas.</p><div class="gal-prod">'+
+      gal.map(function(g,k){return '<div class="gal-it'+(k===0?" princ":"")+'">'+(g.tipo==="video"?'<video src="'+esc(g.url)+'#t=0.5" muted playsinline preload="metadata"></video><span class="gal-play">▶</span>':'<img src="'+esc(g.url)+'" alt="">')+
+        (k===0?'<span class="gal-tag">★ Principal</span>':"")+'<div class="gal-acc">'+(k>0&&g.tipo!=="video"?'<button type="button" class="mini" data-galprinc="'+k+'" data-prod="'+esc(p.id)+'">Hacer principal</button>':"")+
+        (gal.length>1||p.galeria&&p.galeria.length?'<button type="button" class="mini rojo" data-galborrar="'+k+'" data-prod="'+esc(p.id)+'" aria-label="Sacar">Sacar</button>':"")+'</div></div>'}).join("")+'</div>'+
+      '<div class="g-acc"><label class="boton" style="cursor:pointer">＋ Subir fotos<input type="file" accept="image/*" multiple data-galfotos="'+esc(p.id)+'" hidden></label>'+
+      '<label class="boton suave" style="cursor:pointer">＋ Subir video<input type="file" accept="video/*" data-galvideo="'+esc(p.id)+'" hidden></label></div>'+
+      '<p class="g-nota">Video: corto (hasta 50 MB, unos 30 segundos). Si la sacás toda, vuelve la foto original de la web.</p><p class="g-nota" id="foto-estado" role="status"></p></div>';
     /* precio */
     h2+='<div class="tarjeta"><h2>Precio</h2><form class="g-form" data-precio="'+esc(p.id)+'" style="grid-template-columns:minmax(0,1fr) auto"><div class="campo"><label for="g-precio">Precio de venta ($)</label><input class="g-in" id="g-precio" name="precio" inputmode="numeric" value="'+p.precio+'" required></div><button class="boton" type="submit">Guardar precio</button></form>'+
       (co!=null?'<p class="g-nota">Precio sugerido según cuánto querés que te deje:</p><div class="g-acc" style="margin-top:8px">'+[.5,.6,.65,.7].map(function(o){var s=Math.ceil(co/(1-o)/50)*50;return '<button type="button" class="mini" data-sugerido="'+s+'">'+pct(o)+": "+plata(s)+'</button>'}).join("")+'</div><p class="g-nota">Al guardar, el precio cambia en la tienda al instante.</p>':'<p class="g-nota">Cuando cargues el costo, acá te sugiero precios según el margen que busques.</p>')+'</div>';
@@ -1034,6 +1040,10 @@ details .dos{margin-top:8px}
   var FOTOS_TIENDA={"c12e": "combo-c12esp", "c24": "combo-santi-c24", "c18": "combo-santi-c18", "c12vt": "combo-c12vt", "c12te": "combo-c12te", "c12be": "combo-c12be", "c12po": "combo-santi-c12po", "cvpo": "combo-santi-cvpo", "cvjq": "combo-santi-cvjq", "cff": "combo-santi-cff", "pic2": "extra-picada-2", "pic4": "extra-picada-4", "pic6": "extra-picada-6", "coca": "beb-coca", "sprite": "beb-sprite", "levite": "beb-levite", "villa": "beb-villavicencio", "heineken": "beb-heineken", "amstel": "beb-amstel", "heineken-p": "beb-heineken-porron", "corona": "beb-corona", "corona710": "beb-corona710", "stella": "beb-stella", "six-heineken": "beb-six-heineken", "six-corona": "beb-six-corona", "six-stella": "beb-stella", "previa": "beb-six-heineken", "trumpeter": "beb-trumpeter", "dvcatena": "beb-dvcatena"};
   function fotoBase(id){var p=M.datos().productos[id]||{};return "../img/"+(FOTOS_TIENDA[id]||FOTOS[id]||(p.tipo==="combo"?"combo-"+id:"foto-"+id))+".jpg"}
   function foto(id){var p=M.datos().productos[id]||{};return p.foto_url||fotoBase(id)}
+  function galDe(p){if(p.galeria&&p.galeria.length)return p.galeria;return [{url:new URL(fotoBase(p.id),location.href).href,tipo:"foto"}]}
+  function guardarGal(id,arr){var pr=arr.filter(function(g){return g.tipo!=="video"})[0];
+    if(arr.length&&arr[0].tipo==="video"&&pr){arr=[pr].concat(arr.filter(function(g){return g!==pr}))}
+    return M.llamar("productos?id=eq."+encodeURIComponent(id),{metodo:"PATCH",cuerpo:{galeria:arr,foto_url:arr.length&&pr?pr.url:null,actualizado:new Date().toISOString()}})}
   /* achica la foto antes de subirla: lado largo 1400 px, JPEG */
   function achicar(file){return new Promise(function(ok,mal){var u=URL.createObjectURL(file),im=new Image();
     im.onload=function(){var k=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
@@ -1229,7 +1239,8 @@ details .dos{margin-top:8px}
     if((x=t.closest("[data-copiarcal]"))){try{navigator.clipboard.writeText(x.dataset.copiarcal).then(function(){x.textContent="¡Copiado!"})}catch(er){}return}
     if((x=t.closest("[data-defver]"))){est.defVer=x.dataset.defver;pintar();return}
     if((x=t.closest("[data-borracoment]"))){if(!confirm("¿Borrar este comentario?"))return;M.llamar("comentarios?id=eq."+x.dataset.borracoment,{metodo:"DELETE"}).then(recargar,fallo);return}
-    if((x=t.closest("[data-fotoorig]"))){if(!confirm("¿Volver a la foto original de la web?"))return;M.llamar("productos?id=eq."+encodeURIComponent(x.dataset.fotoorig),{metodo:"PATCH",cuerpo:{foto_url:null,actualizado:new Date().toISOString()}}).then(recargar,fallo);return}
+    if((x=t.closest("[data-galprinc]"))){var pp=M.datos().productos[x.dataset.prod],g=galDe(pp).slice(),k=+x.dataset.galprinc,it=g.splice(k,1)[0];g.unshift(it);x.disabled=true;guardarGal(pp.id,g).then(recargar,fallo);return}
+    if((x=t.closest("[data-galborrar]"))){var pq=M.datos().productos[x.dataset.prod],g2=galDe(pq).slice(),k2=+x.dataset.galborrar;if(!confirm(g2[k2].tipo==="video"?"¿Sacar este video?":"¿Sacar esta foto?"))return;g2.splice(k2,1);x.disabled=true;guardarGal(pq.id,g2).then(recargar,fallo);return}
     if((x=t.closest("[data-sinpromo]"))){M.llamar("productos?id=eq."+encodeURIComponent(x.dataset.sinpromo),{metodo:"PATCH",cuerpo:{promo_pct:null,promo_hasta:null,promo_texto:null}}).then(recargar,fallo);return}
     if((x=t.closest("[data-sugerido]"))){$("g-precio").value=x.dataset.sugerido;$("g-precio").focus();return}
     if((x=t.closest("[data-quitar]"))){if(!confirm("¿Quitar este ingrediente?"))return;
@@ -1243,12 +1254,14 @@ details .dos{margin-top:8px}
   caja.addEventListener("mouseleave",function(){var tip=$("g-tip");if(tip)tip.hidden=true});
   caja.addEventListener("change",function(e){var t=e.target;
     if(t.name==="ins"&&t.closest('form[data-guardar="compra"]')){var lb=document.getElementById("g-qlab");if(lb)lb.textContent=qLabel(porId[t.value]);return}
-    if(t.dataset.fotoprod){var f=t.files&&t.files[0],id=t.dataset.fotoprod,st=document.getElementById("foto-estado");if(!f)return;
-      if(st)st.textContent="Subiendo la foto…";
-      achicar(f).then(function(b){return M.subirFoto(id+"-"+Date.now()+".jpg",b)}).then(function(url){
-        return M.llamar("productos?id=eq."+encodeURIComponent(id),{metodo:"PATCH",cuerpo:{foto_url:url,actualizado:new Date().toISOString()}})})
-      .then(function(){return recargar()}).then(function(){var s2=document.getElementById("foto-estado");if(s2)s2.textContent="✓ Listo: la tienda ya muestra la foto nueva."},
-        function(er){if(st)st.textContent="";alert(er&&er.message&&er.message.indexOf("foto")>=0?er.message:"No se pudo cambiar la foto. Probá de nuevo.")});return}
+    if(t.dataset.galfotos||t.dataset.galvideo){var id=t.dataset.galfotos||t.dataset.galvideo,esV=!!t.dataset.galvideo,fs=[].slice.call(t.files||[]),st=document.getElementById("foto-estado");if(!fs.length)return;
+      if(esV&&fs[0].size>52428800){alert("El video pesa más de 50 MB. Mandá uno más corto (unos 30 segundos).");t.value="";return}
+      var nuevos=[],n=0,paso=function(){if(n>=fs.length)return Promise.resolve();var f=fs[n++];if(st)st.textContent=esV?"Subiendo el video… puede tardar un poco.":"Subiendo foto "+n+" de "+fs.length+"…";
+        var sube=esV?M.subirFoto(id+"-"+Date.now()+"."+((f.name.split(".").pop()||"mp4").toLowerCase().replace(/[^a-z0-9]/g,"")||"mp4"),f):achicar(f).then(function(b){return M.subirFoto(id+"-"+Date.now()+"-"+n+".jpg",b)});
+        return sube.then(function(url){nuevos.push({url:url,tipo:esV?"video":"foto"});return paso()})};
+      paso().then(function(){var pp=M.datos().productos[id];return guardarGal(id,galDe(pp).concat(nuevos))}).then(function(){return recargar()})
+      .then(function(){var s2=document.getElementById("foto-estado");if(s2)s2.textContent="✓ Listo: ya está en la tienda."},
+        function(er){if(st)st.textContent="";alert(er&&er.message&&er.message.indexOf("subir")>=0?er.message+". Si es un video, probá con uno más corto o en MP4.":"No se pudo subir. Probá de nuevo.")});return}
     if(t.dataset.activo){M.llamar("productos?id=eq."+encodeURIComponent(t.dataset.activo),{metodo:"PATCH",cuerpo:{activo:t.checked,actualizado:new Date().toISOString()}}).then(recargar,fallo);return}
     if(t.dataset.comp){var q=numSimple(t.value);if(!(q>0)){alert("Poné una cantidad mayor a cero.");return}
       var c=t.dataset.comp==="receta"?"producto_receta?producto_id=eq."+encodeURIComponent(t.dataset.dueno)+"&insumo_id=eq."+t.dataset.ins:"insumo_formula?preparacion_id=eq."+t.dataset.dueno+"&insumo_id=eq."+t.dataset.ins;

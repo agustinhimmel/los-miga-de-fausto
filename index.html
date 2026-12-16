@@ -253,6 +253,8 @@ button{cursor:pointer}
 .combos .subt:first-child{margin-top:4px}
 /* página de producto */
 .prod-foto{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:22px;background:var(--miga)}
+#prod-media{position:relative;overflow:hidden}#prod-media>img,#prod-media>video{display:block;width:100%;height:100%;object-fit:cover}#prod-media>video{object-fit:contain;background:#000}
+.prod-mini{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.prod-mini button{flex:0 0 50px;height:50px;border-radius:10px;border:2px solid rgba(255,255,255,.55);padding:0;overflow:hidden;background:#000;position:relative;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3)}.prod-mini button.on{border-color:#fff;border-width:3px}.prod-mini img,.prod-mini video{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}.prod-mini b{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:16px;text-shadow:0 1px 4px #000}
 .prod-sello{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;border-radius:999px;padding:4px 10px;background:var(--mostaza);color:#2a2205;margin-bottom:8px}
 .prod-precio{margin:6px 0 0;font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
 .prod-precio s{font-size:15px;font-weight:500;color:var(--tinta2);margin-right:8px}
@@ -655,7 +657,7 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
 
     <div id="vista-producto" class="pantalla" hidden>
       <button class="volver" type="button" data-ver="menu">← Volver</button>
-      <img class="prod-foto" id="prod-foto" src="img/foto-jq.jpg" alt="">
+      <div class="prod-foto" id="prod-media"><img id="prod-foto" src="img/foto-jq.jpg" alt=""><video id="prod-video" hidden controls playsinline preload="metadata"></video><div class="prod-mini" id="prod-mini" hidden></div></div>
       <div>
         <span class="prod-sello" id="prod-sello" hidden></span>
         <h2 id="prod-nombre"></h2>
@@ -1010,8 +1012,14 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
   /* ---- página de producto ---- */
   function pintarSubtotal(){var i=POR_ID[prodId],c=cant(prodId);
     $("prod-sub").textContent=c?"Llevás "+c+" · "+plata(c*i.p):"";$("prod-seguir").textContent=c?"Listo, seguir eligiendo":"Volver sin agregar"}
+  function mostrarMedia(g,play){var v=$("prod-video"),im=$("prod-foto");if(!v)return;v.pause();
+    if(g.tipo==="video"){im.hidden=true;v.hidden=false;if(v.getAttribute("src")!==g.url)v.src=g.url;if(play)v.play().catch(function(){})}
+    else{v.hidden=true;v.removeAttribute("src");v.load();im.hidden=false;im.src=g.url}}
   function abrirProducto(id){var i=POR_ID[id],b=brutoDe(i);prodId=id;
-    $("prod-foto").src=foto(i);$("prod-foto").alt=i.n;
+    var gal=i.gal&&i.gal.length?i.gal:[{url:foto(i),tipo:"foto"}];if(gal[0].tipo==="video")gal=[{url:foto(i),tipo:"foto"}].concat(gal);
+    $("prod-foto").alt=i.n;mostrarMedia(gal[0]);
+    $("prod-mini").hidden=gal.length<2;$("prod-mini").innerHTML=gal.length<2?"":gal.map(function(g,k){return '<button type="button" data-media="'+k+'"'+(k?"":' class="on"')+' aria-label="'+(g.tipo==="video"?"Ver video":"Ver foto "+(k+1))+'">'+(g.tipo==="video"?'<video src="'+g.url+'#t=0.5" muted playsinline preload="metadata"></video><b>▶</b>':'<img src="'+g.url+'" alt="" loading="lazy">')+'</button>'}).join("");
+    $("prod-mini").onclick=function(e){var bt=e.target.closest("[data-media]");if(!bt)return;[].forEach.call(this.children,function(c){c.classList.toggle("on",c===bt)});mostrarMedia(gal[+bt.dataset.media],true)};
     $("prod-sello").hidden=!(i.e||i.tag);$("prod-sello").textContent=i.e?SELLO[i.e]:(i.tag||"");
     $("prod-nombre").textContent=i.n;
     $("prod-precio").innerHTML=(b>i.p?"<s>"+plata(b)+"</s>":i.promo?"<s>"+plata(i.lista)+"</s>":"")+plata(i.p)+(b>i.p?' <em>Ahorrás '+plata(b-i.p)+'</em>':i.promo?' <em>Ahorrás '+plata(i.lista-i.p)+'</em>':'');
@@ -1075,7 +1083,7 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
     $("socio-mail").textContent=socio.mail;
   }
 
-  function ver(v,desdeHist){var antes=vista;
+  function ver(v,desdeHist){var antes=vista;if(v!=="producto"&&$("prod-video"))$("prod-video").pause();
     /* cada pantalla queda en el historial: el "atrás" del celular vuelve a la tienda en vez de salir del sitio */
     if(!desdeHist&&v==="menu"&&antes!=="menu"&&history.state&&history.state.miga){history.back();return}
     if(!desdeHist&&v!=="menu"){try{if(antes==="menu")history.pushState({miga:v},"");else history.replaceState({miga:v},"")}catch(e){}}
@@ -1101,11 +1109,11 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
     var mio=DIAS.filter(function(d){return d.id===diaSel&&libre(d)})[0]||DIAS.filter(libre)[0]||DIAS[0];diaSel=mio.id;return true}
   function cargarDias(){return pedir("rpc/dias_disponibles",{}).then(function(f){if(ponerDias(f)){pintarDias();refrescar()}})}
   function cargar(){if(!BASE)return;cargando=true;pintarDias();refrescar();
-    Promise.all([pedir("productos?select=id,precio,activo,promo_pct,promo_hasta,promo_texto,foto_url"),pedir("rpc/dias_disponibles",{}),pedir("ajustes?select=clave,valor")]).then(function(r){
+    Promise.all([pedir("productos?select=id,precio,activo,promo_pct,promo_hasta,promo_texto,foto_url,galeria"),pedir("rpc/dias_disponibles",{}),pedir("ajustes?select=clave,valor")]).then(function(r){
       var p={},a={};r[0].forEach(function(x){p[x.id]=x});r[2].forEach(function(x){a[x.clave]=x.valor});
       var hoyAR=new Date().toLocaleDateString("en-CA",{timeZone:"America/Argentina/Buenos_Aires"});
       ITEMS=ITEMS.filter(function(i){var x=p[i.id];if(!x||!x.activo){delete q[i.id];return false}
-        i.lista=x.precio;i.p=x.precio;i.promo=null;if(x.foto_url)i.fotoUrl=x.foto_url;
+        i.lista=x.precio;i.p=x.precio;i.promo=null;if(x.foto_url)i.fotoUrl=x.foto_url;i.gal=(x.galeria||[]).filter(function(g){return g&&g.url});
         if(x.promo_pct&&(!x.promo_hasta||x.promo_hasta>=hoyAR)){i.p=Math.round(x.precio*(100-x.promo_pct)/100/100)*100;i.promo={pct:x.promo_pct,texto:x.promo_texto||"",hasta:x.promo_hasta};if(i.t!=="c")i.b=Math.max(i.b||0,x.precio)}
         return true});
       if(a.minimo_sandwiches>0)MINIMO=a.minimo_sandwiches;if(a.anticipacion_dias>=0)ANTES=a.anticipacion_dias;
