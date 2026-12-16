@@ -374,9 +374,10 @@ details .dos{margin-top:8px}
     if(p.descuento)h+="<li><span>Descuento"+(p.codigo?" (código "+esc(p.codigo)+")":"")+"</span><span>−"+plata(p.descuento)+"</span></li>";
     if(p.entrega==="envio")h+="<li><span>"+(p.zona==="otra"?"Envío a otra zona: a coordinar con el cliente":"Envío a Vicente López")+"</span><span>"+(p.costo_envio?plata(p.costo_envio):"—")+"</span></li>";
     h+='</ul><div class="total"><span>Total · '+p.sandwiches+' sándwiches</span><span>'+plata(p.total)+'</span></div><div class="acciones">';
-    if(s)h+='<button type="button" class="boton" data-estado="'+s[0]+'" data-id="'+p.id+'">'+s[1]+'</button>';
-    if(p.estado!=="cancelado"&&p.estado!=="nuevo")h+=p.produccion_ok?'<div class="comp ok"><span>🥪 Producción lista: ya se descontó del stock.</span><button type="button" class="boton suave" data-prodped="0" data-id="'+p.id+'">Deshacer</button></div>':
-      '<button type="button" class="boton suave prod-lista" data-prodped="1" data-id="'+p.id+'">🥪 Producción lista</button><p class="chica" style="margin:4px 0 0">Tocalo cuando ya hiciste todo lo de este pedido: descuenta del stock lo que lleva.</p>';
+    var falta=p.estado==="en_preparacion"&&!p.produccion_ok;
+    if(falta)h+='<button type="button" class="boton" data-prodped="1" data-id="'+p.id+'">🥪 Terminé la producción</button><p class="chica" style="margin:4px 0 0">Descuenta del stock todo lo que lleva este pedido.</p>';
+    if(s)h+='<button type="button" class="boton'+(falta?" suave":"")+'" data-estado="'+s[0]+'" data-id="'+p.id+'">'+s[1]+'</button>';
+    if(p.produccion_ok)h+='<div class="comp ok"><span>🥪 Producción terminada: ya se descontó del stock.</span><button type="button" class="boton suave" data-prodped="0" data-id="'+p.id+'">Deshacer</button></div>';
     var sena=p.pago==="efectivo"&&p.sena>0;
     if(sena)h+='<div class="comp'+(p.sena_ok||p.cobrado?" ok":"")+'"><span>💵 Seña de '+plata(p.sena)+' por transferencia · '+(p.sena_ok?"confirmada. Resto en efectivo: "+plata(p.total-p.sena):p.comprobante?"mandó el comprobante":"todavía no la mandó")+'</span>'+
       (p.sena_ok||p.cobrado?"":'<label class="cobro"><input type="checkbox" data-sena="'+p.id+'">Confirmar seña</label>')+'</div>';
