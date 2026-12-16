@@ -863,7 +863,7 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
   /* envío según lo que eligió: Vicente López tiene precio fijo, las otras zonas se coordinan */
   function envio(){if(marcado("entrega")!=="Envío")return {n:0,t:""};return marcado("zona")==="vl"?{n:ENVIO_VL,t:"Envío a Vicente López"}:{n:0,t:"Envío a otra zona (a coordinar)"}}
   function redondo(n){return Math.round(n/100)*100}
-  function foto(i){return "img/"+(i.foto||(i.t==="g"?"foto-"+i.id+".jpg":"combo-"+i.id+".jpg"))}
+  function foto(i){return i.fotoUrl||("img/"+(i.foto||(i.t==="g"?"foto-"+i.id+".jpg":"combo-"+i.id+".jpg")))}
   function suelto(lista){var t=0;lista.forEach(function(id){t+=POR_ID[id].p});return t}
   function brutoDe(i){return i.t==="c"?suelto(i.it)+(i.mas||0):(i.b||i.p)}
   function dia(){return DIAS.filter(function(d){return d.id===diaSel})[0]}
@@ -1089,11 +1089,11 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
     var mio=DIAS.filter(function(d){return d.id===diaSel&&libre(d)})[0]||DIAS.filter(libre)[0]||DIAS[0];diaSel=mio.id;return true}
   function cargarDias(){return pedir("rpc/dias_disponibles",{}).then(function(f){if(ponerDias(f)){pintarDias();refrescar()}})}
   function cargar(){if(!BASE)return;cargando=true;pintarDias();refrescar();
-    Promise.all([pedir("productos?select=id,precio,activo,promo_pct,promo_hasta,promo_texto"),pedir("rpc/dias_disponibles",{}),pedir("ajustes?select=clave,valor")]).then(function(r){
+    Promise.all([pedir("productos?select=id,precio,activo,promo_pct,promo_hasta,promo_texto,foto_url"),pedir("rpc/dias_disponibles",{}),pedir("ajustes?select=clave,valor")]).then(function(r){
       var p={},a={};r[0].forEach(function(x){p[x.id]=x});r[2].forEach(function(x){a[x.clave]=x.valor});
       var hoyAR=new Date().toLocaleDateString("en-CA",{timeZone:"America/Argentina/Buenos_Aires"});
       ITEMS=ITEMS.filter(function(i){var x=p[i.id];if(!x||!x.activo){delete q[i.id];return false}
-        i.lista=x.precio;i.p=x.precio;i.promo=null;
+        i.lista=x.precio;i.p=x.precio;i.promo=null;if(x.foto_url)i.fotoUrl=x.foto_url;
         if(x.promo_pct&&(!x.promo_hasta||x.promo_hasta>=hoyAR)){i.p=Math.round(x.precio*(100-x.promo_pct)/100/100)*100;i.promo={pct:x.promo_pct,texto:x.promo_texto||"",hasta:x.promo_hasta};if(i.t!=="c")i.b=Math.max(i.b||0,x.precio)}
         return true});
       if(a.minimo_sandwiches>0)MINIMO=a.minimo_sandwiches;if(a.anticipacion_dias>=0)ANTES=a.anticipacion_dias;
