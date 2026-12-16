@@ -37,6 +37,7 @@ h1,h2,h3{font-family:var(--display);margin:0;line-height:1.1}
 .cab{display:flex;align-items:center;gap:10px;margin-bottom:16px}
 .cab img{width:40px;height:40px;border-radius:50%}
 .cab h1{font-size:20px;flex:1}
+.cab-t{flex:1;min-width:0;display:grid;line-height:1.15}.cab-t h1{flex:none}#quien{font-size:13px;font-weight:700;color:var(--tinta2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cab .a-ajustes{background:none;border:1px solid var(--linea);border-radius:999px;padding:6px 12px;font-size:13px;color:var(--tinta);font-weight:600;cursor:pointer;white-space:nowrap}
 .cab .a-ajustes.definir{border-color:var(--ambar);color:var(--ambar)}
 .cab .a-ajustes.definir.listo{border-color:var(--linea);color:var(--tinta2)}
@@ -198,7 +199,7 @@ details .dos{margin-top:8px}
 <div class="marco">
   <header class="cab">
     <img src="../img/fausto.png" alt="">
-    <h1 id="titulo">Los Miga de Fausto</h1>
+    <div class="cab-t"><h1 id="titulo">Los Miga de Fausto</h1><small id="quien" hidden></small></div>
     <a class="a-tienda" href="../" aria-label="Ir a la tienda" title="Ir a la tienda"><span class="ico">🛍️</span><span class="txt">Ir a la tienda</span></a>
     <button type="button" class="a-ajustes definir" data-ir="definir" id="b-definir" hidden>📝<span class="txt"> Para definir</span></button>
     <button type="button" class="a-ajustes" data-ir="ajustes" id="b-ajustes" hidden aria-label="Ajustes">⚙<span class="txt"> Ajustes</span></button>
@@ -429,7 +430,7 @@ details .dos{margin-top:8px}
   function subirFoto(nombre,blob){return (S.v-Date.now()<60000?renovar():Promise.resolve()).then(function(){
       return fetch(BASE.url+"/storage/v1/object/fotos/"+nombre,{method:"POST",headers:{apikey:BASE.clave,Authorization:"Bearer "+S.a,"Content-Type":blob.type||"image/jpeg","Cache-Control":"31536000"},body:blob})})
     .then(function(r){if(!r.ok)throw new Error("No se pudo subir ("+r.status+")");return BASE.url+"/storage/v1/object/public/fotos/"+nombre})}
-  window.MIGA={$:$,esc:esc,plata:plata,hoy:hoy,masDias:masDias,fechaCorta:fechaCorta,llamar:llamar,produccion:produccion,subirFoto:subirFoto,vistas:{},
+  window.MIGA={quien:function(){return QUIEN},$:$,esc:esc,plata:plata,hoy:hoy,masDias:masDias,fechaCorta:fechaCorta,llamar:llamar,produccion:produccion,subirFoto:subirFoto,vistas:{},
     datos:function(){return {pedidos:pedidos,contenido:contenido,productos:productos,dias:dias}},pintar:function(){pintar()},traer:function(){return traer()}};
 
   function cambiar(id,cambio){var p=pedidos.filter(function(x){return x.id===id})[0];if(!p)return;
@@ -454,12 +455,18 @@ details .dos{margin-top:8px}
       if(navigator.wakeLock)navigator.wakeLock.request("screen").then(function(w){pantalla=w},function(){})}}
 
   /* ---------- entrar y salir ---------- */
-  function afuera(){guardar(null);listo=false;if(reloj!==null){navigator.geolocation.clearWatch(reloj);reloj=null}
+  var QUIEN=null;
+  function mostrarQuien(){var q=$("quien");q.hidden=!(S&&S.m);q.textContent="👤 "+(S&&S.m||"");q.title="Entraste con "+(S&&S.m||"");
+    (S.v-Date.now()<60000?renovar():Promise.resolve()).then(function(){return fetch(BASE.url+"/auth/v1/user",{headers:{apikey:BASE.clave,Authorization:"Bearer "+S.a}})})
+      .then(function(r){return r.ok?r.json():null}).then(function(u){if(u&&u.user)u=u.user;if(!u||!u.email)return;var md=u.user_metadata||{},n=[md.nombre,md.apellido].filter(Boolean).join(" ").trim();
+        QUIEN={nombre:md.nombre||"",mail:u.email||""};q.hidden=false;q.textContent="👤 "+(n||u.email);q.title="Entraste con "+u.email;
+        var h=document.querySelector("#v-extra h2, #v-inicio h2");if(h&&/^Hola/.test(h.textContent)&&QUIEN.nombre)h.textContent="Hola, "+QUIEN.nombre+" 👋"}).catch(function(){})}
+  function afuera(){guardar(null);$("quien").hidden=true;listo=false;if(reloj!==null){navigator.geolocation.clearWatch(reloj);reloj=null}
     $("entrada").hidden=false;$("adentro").hidden=true;$("nav").hidden=true;$("salir").hidden=true;$("espera-mail").hidden=true;$("titulo").textContent="Los Miga de Fausto"}
   function adentro(){$("entrada").hidden=true;$("espera-mail").hidden=false;
     llamar("rpc/es_dueno",{cuerpo:{}}).then(function(ok){if(!S)return;
       if(!ok){location.replace("../?hola=1");return} /* cuenta de cliente: va derecho a la tienda, con la sesión iniciada */
-      $("titulo").textContent="Panel de la miga";$("salir").hidden=false;$("b-ajustes").hidden=false;$("b-definir").hidden=false;$("adentro").hidden=false;$("nav").hidden=false;$("espera-mail").hidden=true;traer()})
+      $("titulo").textContent="Panel de la miga";$("salir").hidden=false;$("b-ajustes").hidden=false;$("b-definir").hidden=false;$("adentro").hidden=false;$("nav").hidden=false;$("espera-mail").hidden=true;mostrarQuien();traer()})
     .catch(function(){$("espera-mail").hidden=true;if(S){$("salir").hidden=false;$("adentro").hidden=false;$("falla").hidden=false;$("falla").textContent="No pudimos conectar. Revisá la conexión y recargá."}})}
   /* modos: entrar, crear, olvide (pedir el mail para cambiarla) y nueva (elegir contraseña nueva, viniendo del mail) */
   var modoActual="entrar",AQUI=location.origin+location.pathname;
@@ -885,7 +892,7 @@ details .dos{margin-top:8px}
   M.vistas.inicio=function(el){var H=M.hoy(),ped=M.datos().pedidos,vivos=ped.filter(function(p){return p.estado!=="cancelado"}),dias=M.datos().dias;
     var nuevos=ped.filter(function(p){return p.estado==="nuevo"}).length,hoyEnt=vivos.filter(function(p){return p.fecha_entrega===H&&p.estado!=="entregado"}).length;
     var mes=enRango(vivos,H.slice(0,8)+"01",H),rm=resumen(mes),porCobrar=vivos.filter(function(p){return !p.cobrado}).reduce(function(a,p){return a+p.total},0);
-    var h='<div class="g-titulo"><div><h2>Hola 👋</h2><p class="chica">'+new Date().toLocaleDateString("es-AR",{weekday:"long",day:"numeric",month:"long"})+'</p></div><button type="button" class="boton boton-cargar" data-ir="cargar">＋ Cargar un pedido</button></div><div class="kpis">'+
+    var qn=M.quien&&M.quien(),h='<div class="g-titulo"><div><h2>Hola'+(qn&&qn.nombre?', '+esc(qn.nombre):'')+' 👋</h2><p class="chica">'+new Date().toLocaleDateString("es-AR",{weekday:"long",day:"numeric",month:"long"})+'</p></div><button type="button" class="boton boton-cargar" data-ir="cargar">＋ Cargar un pedido</button></div><div class="kpis">'+
       kpi("Para confirmar",nuevos,nuevos?"Tocá para verlos":"Estás al día",nuevos?"alerta":"")+kpi("Entregas de hoy",hoyEnt,hoyEnt?"pendientes":"nada pendiente")+
       kpi("Ventas del mes",plata(rm.total),rm.n+(rm.n===1?" pedido":" pedidos"))+kpi("Ganancia estimada",plata(rm.ganancia),rm.margen==null?"cargá costos para verla":"margen "+pct(rm.margen),"k-deja")+
       kpi("Falta cobrar",plata(porCobrar),"de pedidos sin marcar cobrado")+'</div>';
