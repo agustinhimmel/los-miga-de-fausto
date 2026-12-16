@@ -370,7 +370,7 @@ details .dos{margin-top:8px}
       (p.direccion?'<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.direccion)+'">📍 '+esc(p.direccion)+'</a>':'')+'</p>'+
       (p.aclaracion?'<p class="nota-cli">'+esc(p.aclaracion)+'</p>':'')+'<ul class="lista">';
     p.pedido_renglones.slice().sort(function(x,y){return x.id-y.id}).forEach(function(r){h+="<li><span>"+r.cantidad+" × "+esc(r.nombre)+"</span><span>"+plata(r.cantidad*r.precio)+"</span></li>"});
-    if(p.descuento)h+="<li><span>Descuento</span><span>−"+plata(p.descuento)+"</span></li>";
+    if(p.descuento)h+="<li><span>Descuento"+(p.codigo?" (código "+esc(p.codigo)+")":"")+"</span><span>−"+plata(p.descuento)+"</span></li>";
     if(p.entrega==="envio")h+="<li><span>"+(p.zona==="otra"?"Envío a otra zona: a coordinar con el cliente":"Envío a Vicente López")+"</span><span>"+(p.costo_envio?plata(p.costo_envio):"—")+"</span></li>";
     h+='</ul><div class="total"><span>Total · '+p.sandwiches+' sándwiches</span><span>'+plata(p.total)+'</span></div><div class="acciones">';
     if(s)h+='<button type="button" class="boton" data-estado="'+s[0]+'" data-id="'+p.id+'">'+s[1]+'</button>';
@@ -1158,8 +1158,9 @@ details .dos{margin-top:8px}
   /* =================== AJUSTES =================== */
   var aj={},calTok=null;
   var retiroDir="",cerrados=[];
+  var codigos=[];
   function cargarAjustes(){var hoy=new Date().toLocaleDateString("en-CA",{timeZone:"America/Argentina/Buenos_Aires"});
-    return Promise.all([M.llamar("ajustes?select=clave,valor"),M.llamar("secretos?select=clave,valor&clave=in.(calendario,retiro_direccion)"),M.llamar("dias_entrega?select=fecha&abierto=eq.false&fecha=gte."+hoy+"&order=fecha")]).then(function(r){aj={__ok:1};r[0].forEach(function(x){aj[x.clave]=x.valor});
+    return Promise.all([M.llamar("ajustes?select=clave,valor"),M.llamar("secretos?select=clave,valor&clave=in.(calendario,retiro_direccion)"),M.llamar("dias_entrega?select=fecha&abierto=eq.false&fecha=gte."+hoy+"&order=fecha"),M.llamar("codigos?select=*&order=creado.desc").catch(function(){return []})]).then(function(r){aj={__ok:1};codigos=r[3]||[];r[0].forEach(function(x){aj[x.clave]=x.valor});
       calTok=null;retiroDir="";r[1].forEach(function(x){if(x.clave==="calendario")calTok=x.valor;else retiroDir=x.valor});cerrados=r[2].map(function(x){return x.fecha})})}
   function fechaLinda(f){var a=f.split("-"),d=new Date(+a[0],a[1]-1,+a[2]);return ["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"][d.getDay()]+" "+(+a[2])+"/"+(+a[1])}
   M.vistas.ajustes=function(el){if(!aj.__ok){aj.__ok=1;el.innerHTML='<p class="chica">Cargando…</p>';cargarAjustes().then(function(){forzar=true;M.vistas.ajustes(el)},function(){el.innerHTML='<p class="error">No se pudieron cargar los ajustes.</p>'});return}
@@ -1184,6 +1185,14 @@ details .dos{margin-top:8px}
       '<div class="campo" style="grid-column:1/-1"><label>Zona de retiro (la ve todo el mundo)</label><input class="g-in" name="zona" value="'+v("retiro_zona")+'" placeholder="Ej: Florida, Vicente López"></div>'+
       '<div class="campo" style="grid-column:1/-1"><label>Dirección exacta (solo la ve quien hizo un pedido para retirar)</label><input class="g-in" name="dir" value="'+esc(retiroDir)+'"></div>'+
       '<button class="boton" type="submit" style="grid-column:1/-1">Guardar</button></form></div>'+
+      '<div class="tarjeta"><h2>🎟️ Códigos de descuento</h2><p class="chica">El cliente lo pone al final del pedido. Da ese % sobre el pedido a precio de sueltos (un combo cuenta como sus sándwiches sueltos) y no se suma con los otros descuentos: queda el más alto.</p>'+
+      '<form class="g-form" data-ajuste="codigo" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="campo"><label>Código</label><input class="g-in" name="cod" required maxlength="30" placeholder="Ej: FIESTA20" style="text-transform:uppercase"></div>'+
+      '<div class="campo"><label>Descuento (%)</label><input class="g-in" name="pct" inputmode="numeric" required placeholder="Ej: 20"></div>'+
+      '<div class="campo"><label>Hasta (opcional)</label><input class="g-in" type="date" name="hasta"></div><div class="campo"><label>¿Cuántas veces se puede usar? (vacío = sin límite)</label><input class="g-in" name="max" inputmode="numeric"></div>'+
+      '<button class="boton" type="submit" style="grid-column:1/-1">Crear código</button></form>'+
+      (codigos.length?'<ul class="lista" style="margin-top:10px">'+codigos.map(function(c){var venc=c.hasta&&c.hasta<M.hoy(),lleno=c.max_usos&&c.usos>=c.max_usos;
+        return '<li><span><b>'+esc(c.codigo)+'</b> · '+c.pct+'% · usado '+c.usos+(c.max_usos?" de "+c.max_usos:"")+' '+(c.usos===1?"vez":"veces")+(c.hasta?" · hasta "+fechaLinda(c.hasta):"")+(!c.activo?' <span class="pill gris">apagado</span>':venc?' <span class="pill gris">vencido</span>':lleno?' <span class="pill gris">agotado</span>':' <span class="pill ok">activo</span>')+'</span>'+
+          '<button type="button" class="mini" data-codact="'+esc(c.codigo)+'" data-v="'+(c.activo?0:1)+'">'+(c.activo?"Apagar":"Prender")+'</button></li>'}).join("")+'</ul>':'<p class="g-nota">Todavía no hay códigos.</p>')+'</div>'+
       '<div class="tarjeta"><h2>Días sin entregas</h2><p class="chica">Se entrega todos los días. Si algún día no podés, cerralo acá y no aparece en la tienda. Los pedidos que ya estaban para ese día siguen en pie.</p>'+
       '<form class="g-form" data-ajuste="cerrar" style="grid-template-columns:minmax(0,1fr) auto"><div class="campo"><label>Día</label><input class="g-in" type="date" name="dia" required></div><button class="boton" type="submit">Cerrar ese día</button></form>'+
       (cerrados.length?'<ul class="lista" style="margin-top:10px">'+cerrados.map(function(f){return '<li><span>'+fechaLinda(f)+' · cerrado</span><button type="button" class="mini" data-abrirdia="'+f+'">Volver a abrir</button></li>'}).join("")+'</ul>':'<p class="g-nota">No hay días cerrados.</p>')+'</div>'+
@@ -1215,6 +1224,7 @@ details .dos{margin-top:8px}
     if((x=t.closest("[data-medida]"))){est.medida=x.dataset.medida;pintar();return}
     if((x=t.closest("[data-rk]"))){est.rk=x.dataset.rk;pintar();return}
     if((x=t.closest("[data-rkpor]"))){est.rkPor=x.dataset.rkpor;pintar();return}
+    if((x=t.closest("[data-codact]"))){x.disabled=true;M.llamar("codigos?codigo=eq."+encodeURIComponent(x.dataset.codact),{metodo:"PATCH",cuerpo:{activo:x.dataset.v==="1"}}).then(function(){aj.__ok=0;forzar=true;M.pintar()},fallo);return}
     if((x=t.closest("[data-abrirdia]"))){x.disabled=true;M.llamar("dias_entrega?fecha=eq."+x.dataset.abrirdia,{metodo:"PATCH",cuerpo:{abierto:true}}).then(function(){aj.__ok=0;forzar=true;M.pintar()},fallo);return}
     if((x=t.closest("[data-copiarcal]"))){try{navigator.clipboard.writeText(x.dataset.copiarcal).then(function(){x.textContent="¡Copiado!"})}catch(er){}return}
     if((x=t.closest("[data-defver]"))){est.defVer=x.dataset.defver;pintar();return}
@@ -1254,6 +1264,9 @@ details .dos{margin-top:8px}
       if(!(mn>=1&&mn<=200)||!(co>=1&&co<=24)||!(en>=0)||!(se>=0&&se<=100)||!(bc>=0&&bc<=50)){alert("Revisá los números: mínimo entre 1 y 200, hora entre 1 y 24, seña entre 0 y 100 %, descuento de bebida entre 0 y 50 %.");return}if(b)b.disabled=true;
       Promise.all([["minimo_sandwiches",mn],["hora_corte",co],["envio_vl",en],["sena_pct",se],["bebida_combo_pct",bc],["retiro_zona",String(d.get("zona")||"").trim()]].map(function(x){return M.llamar("ajustes?clave=eq."+x[0],{metodo:"PATCH",cuerpo:{valor:x[1]}})})
         .concat([M.llamar("secretos?on_conflict=clave",{metodo:"POST",cuerpo:{clave:"retiro_direccion",valor:String(d.get("dir")||"").trim()},extra:{Prefer:"resolution=merge-duplicates"}})])).then(function(){aj.__ok=0;forzar=true;M.pintar()},mal);return}
+    if(f.dataset.ajuste==="codigo"){var cod=String(d.get("cod")||"").trim().toUpperCase().replace(/\s+/g,""),pc=numSimple(d.get("pct")),mx=String(d.get("max")||"").trim();
+      if(cod.length<3){alert("El código tiene que tener 3 letras o más.");return}if(!(pc>=1&&pc<=90)){alert("Poné un descuento entre 1 y 90.");return}if(mx&&!(numSimple(mx)>=1)){alert("Revisá cuántas veces se puede usar.");return}
+      if(b)b.disabled=true;M.llamar("codigos",{metodo:"POST",cuerpo:{codigo:cod,pct:Math.round(pc),hasta:d.get("hasta")||null,max_usos:mx?Math.round(numSimple(mx)):null}}).then(function(){aj.__ok=0;forzar=true;M.pintar()},mal);return}
     if(f.dataset.ajuste==="cerrar"){var dia=String(d.get("dia")||"");if(!dia)return;if(b)b.disabled=true;
       M.llamar("dias_entrega?on_conflict=fecha",{metodo:"POST",cuerpo:{fecha:dia,abierto:false},extra:{Prefer:"resolution=merge-duplicates"}}).then(function(){aj.__ok=0;forzar=true;M.pintar()},mal);return}
     if(f.dataset.consulta){var rt=String(d.get("r")||"").trim();if(b){b.disabled=true;b.textContent="Guardando…"}

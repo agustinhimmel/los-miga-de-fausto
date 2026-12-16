@@ -356,6 +356,8 @@ body.con-hoja{overflow:hidden}
 .campo label,.campo legend{font-weight:700;font-size:14px;padding:0}
 .campo input,.campo textarea{border:1.5px solid var(--linea);background:var(--pan);border-radius:12px;padding:12px;width:100%}
 fieldset.campo{border:0;margin:0;padding:0}
+.cod-fila{display:flex;gap:8px}.cod-fila input{flex:1;min-width:0;text-transform:uppercase}.cod-fila button{border:1.5px solid var(--linea);background:var(--pan);border-radius:12px;padding:0 16px;font-weight:700;font-size:14px;cursor:pointer;color:inherit}
+#cod-msj.ok{color:#2e7d4f;font-weight:600}#cod-msj.mal{color:#c0392b;font-weight:600}
 .opciones{display:flex;gap:8px;flex-wrap:wrap}
 .opciones label{position:relative;font-weight:600;font-size:14px}
 .opciones input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
@@ -706,6 +708,9 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
         </div>
         <p class="chica" id="nota-pago" style="margin:8px 0 0"></p>
       </fieldset>
+      <div class="campo"><label for="codigo">¿Tenés un código de descuento?</label>
+        <div class="cod-fila"><input id="codigo" autocomplete="off" autocapitalize="characters" placeholder="Ej: FIESTA20" maxlength="30"><button type="button" id="cod-aplicar">Aplicar</button></div>
+        <p class="chica" id="cod-msj" hidden style="margin:0"></p></div>
       <div class="campo"><label for="aclaracion">Aclaraciones (opcional)</label><textarea id="aclaracion" rows="2" placeholder="Ej: sin tomate en la mitad"></textarea></div>
       <p class="error" id="error" hidden></p>
       <button class="enviar" type="submit">Hacer el pedido</button>
@@ -762,6 +767,7 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
   var ANTES=1; /* con cuántos días de anticipación se pide */
   var CORTE=20, ENVIO_VL=4000, SENA=50, RETIRO="Florida, Vicente López"; /* hora de corte, envío en Vicente López, seña en efectivo (%), zona de retiro */
   var ESCALA=[{desde:12,pct:5},{desde:24,pct:10}];
+  var COD=null; /* código de descuento aplicado: {codigo,pct} */
   var BEB_PCT=10; /* si el pedido lleva un combo, todas las bebidas y postres van con este % menos */
   var PAGO={alias:"",cbu:"",titular:"",banco:""}; /* datos para transferir, salen de la base */ /* descuento por cantidad en sueltos */
   var TACHO='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
@@ -881,8 +887,13 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
     var pct=0;ESCALA.forEach(function(e){if(n>=e.desde&&e.pct>pct)pct=e.pct});var sd=Math.round(sb*pct/100);
     var nc=0,u=[];ITEMS.forEach(function(i){var c=cant(i.id);if(!c)return;if(i.t==="c")nc+=c;else if(conCombo(i))for(var k=0;k<c;k++)u.push(i.p)});
     var bd=BEB_PCT>0&&nc>0?Math.round(u.reduce(function(a,b){return a+b},0)*BEB_PCT/100):0;
-    var total=sb-sd+ct+et-bd;
-    return {sueltos:n,sueltosBruto:sb,pct:pct,sueltosDesc:sd,bebDesc:bd,combos:nc,combosAhorro:ca,ahorro:ca+sd+bd,sandwiches:n+cu,total:total,hay:total>0};
+    var total=sb-sd+ct+et-bd,cod=null;
+    /* código: X% sobre todo a precio de sueltos; no se suma con los otros descuentos, queda el que deja el total más bajo */
+    if(COD){var ref=0,lis=function(id){var g=POR_ID[id];return g.lista||g.p};ITEMS.forEach(function(i){var c=cant(i.id);if(!c)return;
+        ref+=c*(i.t==="g"?lis(i.id):i.t==="c"?i.it.reduce(function(a,id){return a+lis(id)},0):(i.lista||i.p))});
+      var cs=Math.round(ref*(100-COD.pct)/100/100)*100;
+      if(cs<total){cod={codigo:COD.codigo,pct:COD.pct,desc:sb+ct+et-cs,aplicado:true};sd=0;bd=0;total=cs}else cod={codigo:COD.codigo,pct:COD.pct,aplicado:false}}
+    return {sueltos:n,sueltosBruto:sb,pct:pct,sueltosDesc:sd,bebDesc:bd,combos:nc,combosAhorro:ca,ahorro:ca+sd+bd,sandwiches:n+cu,total:total,hay:total>0,cod:cod};
   }
 
   /* botones de sumar y sacar: con 0 es un solo "+", con 1 el de sacar es un tachito */
@@ -973,7 +984,7 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
     $("caja-msj").innerHTML+=bmsj;
   }
 
-  function refrescar(){
+  function refrescar(){if(COD&&$("cod-msj"))msjCodigo();
     var x=cuenta();
     document.querySelectorAll("[data-pasos]").forEach(function(o){var id=o.dataset.pasos,c=cant(id);
       o.innerHTML=pasos(id,o.classList.contains("grande"));o.classList.toggle("cero",c===0)});
@@ -1028,7 +1039,8 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
     grupo("c","Combos");grupo("g","Sueltos ("+x.sueltos+")");
     if(x.sueltosDesc)r.push({a:"Descuento "+x.pct+"%",b:"−"+plata(x.sueltosDesc)});
     grupo("x","Para acompañar");
-    if(x.bebDesc)r.push({a:"Con tu combo: "+BEB_PCT+"% menos",b:"−"+plata(x.bebDesc)});return r}
+    if(x.bebDesc)r.push({a:"Con tu combo: "+BEB_PCT+"% menos",b:"−"+plata(x.bebDesc)});
+    if(x.cod&&x.cod.aplicado)r.push({a:"Código "+x.cod.codigo+" ("+x.cod.pct+"% sobre precio de sueltos)",b:"−"+plata(x.cod.desc)});return r}
   function pintarResumen(animar){var x=cuenta(),h="",n=0,d=function(){return animar?' style="animation-delay:'+(0.35+0.07*n++).toFixed(2)+'s"':' style="animation:none"'};
     renglones().forEach(function(r){h+=r.t?'<li class="titulo"'+d()+'><span>'+r.t+'</span><span></span></li>':"<li"+d()+"><span>"+r.a+"</span><span>"+r.b+"</span></li>"});
     var e=envio();if(e.t)h+="<li"+d()+"><span>"+e.t+"</span><span>"+(e.n?plata(e.n):"—")+"</span></li>";
@@ -1190,6 +1202,17 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
     document.querySelectorAll("[data-tab]").forEach(function(o){var si=o===b;o.setAttribute("aria-selected",si);$("panel-"+o.dataset.tab).hidden=!si});
     var fila=b.parentNode;fila.scrollLeft=b.offsetLeft-(fila.clientWidth-b.offsetWidth)/2;
     var arriba=$("sec-pedido").getBoundingClientRect().top+(window.scrollY||0);if((window.scrollY||0)>arriba)window.scrollTo(0,arriba)})});
+  /* código de descuento */
+  function msjCodigo(){var m=$("cod-msj"),x=cuenta();if(!COD){m.hidden=true;return}m.hidden=false;
+    if(x.cod&&x.cod.aplicado){m.className="chica ok";m.textContent="✓ Código "+COD.codigo+": "+COD.pct+"% de descuento aplicado. Ahorrás "+plata(x.cod.desc)+"."}
+    else{m.className="chica";m.textContent="Código "+COD.codigo+" ("+COD.pct+"%) cargado. Tu pedido ya tiene un descuento mayor, así que queda ese."}}
+  $("cod-aplicar").addEventListener("click",function(){var c=$("codigo").value.trim().toUpperCase(),m=$("cod-msj"),b=this;
+    if(!c){COD=null;msjCodigo();pintarResumen(false);return}
+    if(!BASE){COD={codigo:c,pct:20};msjCodigo();pintarResumen(false);return}
+    b.disabled=true;pedir("rpc/ver_codigo",{p_codigo:c}).then(function(pct){b.disabled=false;
+      if(pct>0){COD={codigo:c,pct:+pct};msjCodigo()}else{COD=null;m.hidden=false;m.className="chica mal";m.textContent="Ese código no existe o ya venció."}
+      pintarResumen(false);refrescar()},function(){b.disabled=false;m.hidden=false;m.className="chica mal";m.textContent="No pudimos revisar el código. Probá de nuevo."})});
+  $("codigo").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();$("cod-aplicar").click()}});
   $("ir-pedido").addEventListener("click",function(){ver("pedido");pintarCarro();pintarResumen(true)});
   function abrirCuenta(){if(BASE&&!socio){location.href="cuenta/";return}pintarCuenta();ver("cuenta")}
   /* ---- la cuenta de verdad: la misma sesión que se inicia en /cuenta/ ---- */
@@ -1234,9 +1257,9 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
     boton.disabled=true;boton.textContent="Guardando tu pedido…";
     pedir("rpc/crear_pedido",{p:{fecha:dia().fecha,nombre:$("nombre").value.trim(),telefono:$("telefono").value.trim(),
       entrega:marcado("entrega")==="Envío"?"envio":"retiro",zona:marcado("zona"),direccion:$("direccion").value.trim(),pago:marcado("pago").toLowerCase(),
-      aclaracion:$("aclaracion").value.trim(),items:items}}).then(function(r){
+      aclaracion:$("aclaracion").value.trim(),codigo:COD?COD.codigo:"",items:items}}).then(function(r){
         var msj=armarMensaje(r.numero);boton.disabled=false;boton.textContent=texto;
-        mostrarListo(msj,r.clave,r,marcado("pago"));q={};$("aclaracion").value="";refrescar();cargarDias().catch(function(){});
+        mostrarListo(msj,r.clave,r,marcado("pago"));q={};$("aclaracion").value="";COD=null;$("codigo").value="";$("cod-msj").hidden=true;refrescar();cargarDias().catch(function(){});
       }).catch(function(e){boton.disabled=false;boton.textContent=texto;
         $("error").hidden=false;$("error").textContent=e.dicho?e.message:"No pudimos guardar tu pedido. Revisá tu conexión y probá de nuevo.";
         if(e.dicho)cargarDias().catch(function(){})})});
