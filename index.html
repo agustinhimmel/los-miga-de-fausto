@@ -896,7 +896,8 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
         ref+=c*(i.t==="g"?lis(i.id):i.t==="c"?i.it.reduce(function(a,id){return a+lis(id)},0):(i.lista||i.p))});
       var cs=Math.round(ref*(100-COD.pct)/100/100)*100;
       if(cs<total){cod={codigo:COD.codigo,pct:COD.pct,desc:sb+ct+et-cs,aplicado:true};sd=0;bd=0;total=cs}else cod={codigo:COD.codigo,pct:COD.pct,aplicado:false}}
-    return {sueltos:n,sueltosBruto:sb,pct:pct,sueltosDesc:sd,bebDesc:bd,combos:nc,combosAhorro:ca,ahorro:ca+sd+bd,sandwiches:n+cu,total:total,hay:total>0,cod:cod};
+    var lleno=0;ITEMS.forEach(function(i){var c=cant(i.id);if(c)lleno+=c*(i.t==="g"?i.p:brutoDe(i))});
+    return {sueltos:n,sueltosBruto:sb,pct:pct,sueltosDesc:sd,bebDesc:bd,combos:nc,combosAhorro:ca,ahorro:Math.max(0,lleno-total),sandwiches:n+cu,total:total,hay:total>0,cod:cod};
   }
 
   /* botones de sumar y sacar: con 0 es un solo "+", con 1 el de sacar es un tachito */
@@ -1043,15 +1044,19 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
       h+='<div class="carro-fila"><button type="button" class="carro-foto" data-prod="'+i.id+'" aria-label="Ver '+i.n+'"><img src="'+foto(i)+'" alt=""></button>'+
         '<div><h4>'+i.n+'</h4><small>'+(c>1?plata(i.p)+' c/u · '+plata(c*i.p):plata(i.p))+'</small></div><div class="pasos" data-pasos="'+i.id+'">'+pasos(i.id)+'</div></div>'});
     $("carro").innerHTML=h}
-  function renglones(){var x=cuenta(),r=[],grupo=function(t,titulo){var l=enCarro().filter(function(i){return i.t===t});
-      if(l.length){r.push({t:titulo});l.forEach(function(i){r.push({a:cant(i.id)+" × "+i.n,b:plata(cant(i.id)*i.p)})})}};
-    grupo("c","Combos");grupo("g","Sueltos ("+x.sueltos+")");
-    if(x.sueltosDesc)r.push({a:"Descuento "+x.pct+"%",b:"−"+plata(x.sueltosDesc)});
-    grupo("x","Para acompañar");
-    if(x.bebDesc)r.push({a:"Con tu combo: "+BEB_PCT+"% menos",b:"−"+plata(x.bebDesc)});
-    if(x.cod&&x.cod.aplicado)r.push({a:"Código "+x.cod.codigo+" ("+x.cod.pct+"% sobre precio de sueltos)",b:"−"+plata(x.cod.desc)});return r}
+  /* resumen: cada cosa a su precio lleno (un combo, lo que valen sus sándwiches sueltos) y abajo los descuentos con su % */
+  function renglones(){var x=cuenta(),r=[],lleno=0,grupo=function(t,titulo){var l=enCarro().filter(function(i){return i.t===t});
+      if(l.length){r.push({t:titulo});l.forEach(function(i){var v=cant(i.id)*(t==="g"?i.p:brutoDe(i));lleno+=v;r.push({a:cant(i.id)+" × "+i.n,b:plata(v)})})}};
+    grupo("c","Combos");grupo("g","Sueltos ("+x.sueltos+")");grupo("x","Para acompañar");
+    var ds=[],pc=function(d){return lleno>0?Math.round(d*100/lleno):0};
+    if(x.cod&&x.cod.aplicado){var dc=lleno-x.total;ds.push({a:"Descuento código "+x.cod.codigo+" ("+x.cod.pct+"%)",b:"−"+plata(dc)})}
+    else{if(x.combosAhorro){var tc=0;enCarro().forEach(function(i){if(i.t!=="g")tc+=cant(i.id)*brutoDe(i)});ds.push({a:"Descuento combo"+(x.combos>1?"s":"")+" ("+Math.round(x.combosAhorro*100/tc)+"%)",b:"−"+plata(x.combosAhorro)})}
+      if(x.sueltosDesc)ds.push({a:"Descuento sueltos ("+x.pct+"%)",b:"−"+plata(x.sueltosDesc)});
+      if(x.bebDesc)ds.push({a:"Bebidas con combo ("+BEB_PCT+"%)",b:"−"+plata(x.bebDesc)})}
+    if(ds.length){r.push({t:"Subtotal",v:plata(lleno)});r.push({t:"Descuentos"});r=r.concat(ds)}
+    return r}
   function pintarResumen(animar){var x=cuenta(),h="",n=0,d=function(){return animar?' style="animation-delay:'+(0.35+0.07*n++).toFixed(2)+'s"':' style="animation:none"'};
-    renglones().forEach(function(r){h+=r.t?'<li class="titulo"'+d()+'><span>'+r.t+'</span><span></span></li>':"<li"+d()+"><span>"+r.a+"</span><span>"+r.b+"</span></li>"});
+    renglones().forEach(function(r){h+=r.t?'<li class="titulo"'+d()+'><span>'+r.t+'</span><span>'+(r.v||"")+'</span></li>':"<li"+d()+"><span>"+r.a+"</span><span>"+r.b+"</span></li>"});
     var e=envio();if(e.t)h+="<li"+d()+"><span>"+e.t+"</span><span>"+(e.n?plata(e.n):"—")+"</span></li>";
     h+='<li class="total"'+d()+'><span>Total</span><span>'+plata(x.total+e.n)+"</span></li>";
     pintarPago(x.total+e.n);
@@ -1062,7 +1067,7 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
     $("ticket-pie").textContent=x.ahorro?"Ahorrás "+plata(x.ahorro):"¡Gracias por tu pedido!";
     if(socio){if(!$("nombre").value)$("nombre").value=socio.nombre;if(!$("telefono").value)$("telefono").value=socio.cel}}
   function listaTexto(){var x=cuenta(),l=[],e=envio();
-    renglones().forEach(function(r){l.push(r.t?"\n"+r.t.toUpperCase():"• "+r.a)});
+    renglones().forEach(function(r){l.push(r.t?"\n"+r.t.toUpperCase()+(r.v?": "+r.v:""):"• "+r.a+(/^−/.test(r.b)?": "+r.b:""))});
     if(e.t)l.push("• "+e.t+(e.n?": "+plata(e.n):""));
     l.push("\nTotal: "+plata(x.total+e.n));return l.join("\n").replace(/^\n/,"")}
   /* debajo de "¿Cómo pagás?": qué pasa con cada forma de pago */
@@ -1213,8 +1218,8 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
     var arriba=$("sec-pedido").getBoundingClientRect().top+(window.scrollY||0);if((window.scrollY||0)>arriba)window.scrollTo(0,arriba)})});
   /* código de descuento */
   function msjCodigo(){var m=$("cod-msj"),x=cuenta();if(!COD){m.hidden=true;return}m.hidden=false;
-    if(x.cod&&x.cod.aplicado){m.className="chica ok";m.textContent="✓ Código "+COD.codigo+": "+COD.pct+"% de descuento aplicado. Ahorrás "+plata(x.cod.desc)+"."}
-    else{m.className="chica";m.textContent="Código "+COD.codigo+" ("+COD.pct+"%) cargado. Tu pedido ya tiene un descuento mayor, así que queda ese."}}
+    if(x.cod&&x.cod.aplicado){m.className="chica ok";m.textContent="✓ Código "+COD.codigo+" aplicado: "+COD.pct+"% de descuento."}
+    else{m.className="chica";m.textContent="Tu pedido ya tiene un descuento mayor que el "+COD.pct+"% del código, así que queda ese."}}
   $("cod-aplicar").addEventListener("click",function(){var c=$("codigo").value.trim().toUpperCase(),m=$("cod-msj"),b=this;
     if(!c){COD=null;msjCodigo();pintarResumen(false);return}
     if(!BASE){COD={codigo:c,pct:20};msjCodigo();pintarResumen(false);return}
