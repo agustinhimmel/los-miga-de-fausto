@@ -405,6 +405,14 @@ fieldset.campo{border:0;margin:0;padding:0}
   .punto{animation:latido 1.6s ease-out infinite}
   @keyframes latido{0%{box-shadow:0 0 0 0 currentColor}100%{box-shadow:0 0 0 9px transparent}}
 }
+.shorts{margin:2px 0 14px}.shorts-t{font-weight:800;font-size:15px;margin:0 0 8px}.shorts-fila{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 6px}.shorts-fila::-webkit-scrollbar{display:none}
+.short{flex:0 0 112px;aspect-ratio:9/16;border-radius:14px;overflow:hidden;position:relative;border:0;padding:0;background:#000;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25)}.short video{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}.short span{position:absolute;left:0;right:0;bottom:0;padding:22px 8px 8px;background:linear-gradient(transparent,rgba(0,0,0,.78));color:#fff;font-size:12px;font-weight:700;text-align:left;line-height:1.2}.short b{position:absolute;top:8px;right:8px;width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;font-size:10px;display:grid;place-items:center}
+.reels{position:fixed;inset:0;z-index:9999;background:#000}.reels[hidden]{display:none}.reels-lista{height:100%;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none}.reels-lista::-webkit-scrollbar{display:none}
+.reel{height:100%;scroll-snap-align:start;scroll-snap-stop:always;position:relative;overflow:hidden}.reel video{width:100%;height:100%;object-fit:cover;display:block}
+.reel-info{position:absolute;left:0;right:0;bottom:0;padding:70px 16px calc(18px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.82));color:#fff}.reel-info>*{max-width:480px;margin-left:auto;margin-right:auto}.reel-info b{display:block;font-size:21px;line-height:1.2}.reel-info span{display:block;opacity:.9;margin-top:2px;font-weight:600}
+.reel-bts{display:flex;gap:8px;margin-top:12px}.reel-bts button{flex:1;padding:14px 10px;border-radius:999px;border:0;font:inherit;font-weight:800;font-size:15px;cursor:pointer}.reel-bts [data-rsumar]{background:var(--rojo);color:#fff}.reel-bts [data-rsumar].ok{background:#1f9d55}.reel-bts [data-rver]{background:rgba(255,255,255,.2);color:#fff}
+.reels-x,.reels-son{position:absolute;top:calc(12px + env(safe-area-inset-top));z-index:2;width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.5);color:#fff;font-size:18px;cursor:pointer}.reels-x{right:12px}.reels-son{left:12px}
+@media(min-width:700px){.reel video{object-fit:contain}.short{flex-basis:140px}}
 /* La tienda en pantallas grandes. armar-sitio.py lo suma al final de los estilos del sitio.
    En el celular no cambia nada: todo esto vale solo desde 700 px (tablet) y 1000 px (computadora).
    Regla: en la computadora tiene que verse MEJOR que en el celular, no una columna angosta. */
@@ -472,16 +480,17 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
   .dia small{font-size:14px}
 
   /* armá tu pedido: productos a la izquierda, "Tu pedido" completo y fijo a la derecha */
-  #sec-pedido{display:grid;grid-template-columns:minmax(0,1fr) 420px;grid-template-rows:auto auto 1fr;column-gap:48px;align-items:start}
+  #sec-pedido{display:grid;grid-template-columns:minmax(0,1fr) 420px;grid-template-rows:auto auto auto 1fr;column-gap:48px;align-items:start}
   #sec-pedido > h2{grid-column:1/-1}
   #sec-pedido > .pegado{display:contents}
-  #sec-pedido .tabs{grid-column:1;grid-row:2;position:sticky;top:0;z-index:4;background:var(--pan);padding:10px 0 0;gap:38px;border-bottom:1px solid var(--linea)}
+  #sec-pedido .shorts{grid-column:1;grid-row:2;margin:0 0 18px}
+  #sec-pedido .tabs{grid-column:1;grid-row:3;position:sticky;top:0;z-index:4;background:var(--pan);padding:10px 0 0;gap:38px;border-bottom:1px solid var(--linea)}
   #sec-pedido .tabs button{font-size:20px;padding:10px 0 14px}
   #sec-pedido .tabs button:hover{color:var(--tinta)}
-  #sec-pedido > .panel{grid-column:1;grid-row:3;min-height:520px}
+  #sec-pedido > .panel{grid-column:1;grid-row:4;min-height:520px}
   .pista{font-size:17px;margin:20px 0 18px}
 
-  #sec-pedido .caja{grid-column:2;grid-row:2 / span 2;position:sticky;top:20px;background:var(--papel);border-radius:28px;padding:26px 24px 24px;gap:0;box-shadow:var(--sombra);
+  #sec-pedido .caja{grid-column:2;grid-row:2 / span 3;position:sticky;top:20px;background:var(--papel);border-radius:28px;padding:26px 24px 24px;gap:0;box-shadow:var(--sombra);
     display:flex;flex-direction:column;max-height:calc(100vh - 40px)}
   .caja-cab{padding-bottom:4px}
   .caja-cab b{font-size:26px}
@@ -626,6 +635,7 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
             <div class="caja-renglon total" id="caja-suma" hidden><span>Total</span><b id="caja-suma-n"></b></div>
             
           </div>
+          <div class="shorts" id="shorts" hidden><div class="shorts-t">🎬 Mirá cómo se hacen</div><div class="shorts-fila" id="shorts-fila"></div></div>
           <div class="tabs" role="tablist" aria-label="Qué querés pedir">
             <button type="button" role="tab" data-tab="promos" aria-selected="false" hidden class="tab-promo">🔥 Promos</button>
             <button type="button" role="tab" data-tab="combos" aria-selected="true" class="tab-combo">⭐ Combos</button>
@@ -652,6 +662,7 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
       </div>
     </div>
 
+    <div class="reels" id="reels" hidden role="dialog" aria-modal="true" aria-label="Videos"><button type="button" class="reels-x" id="reels-x" aria-label="Cerrar">✕</button><button type="button" class="reels-son" id="reels-son" aria-label="Sonido">🔊</button><div class="reels-lista" id="reels-lista"></div></div>
     <div class="hoja" id="hoja" hidden role="dialog" aria-modal="true" aria-labelledby="hoja-t">
       <div class="hoja-fondo" data-cerrar-hoja="1"></div>
       <div class="hoja-caja">
@@ -1023,11 +1034,50 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
   function mostrarMedia(g,play){var v=$("prod-video"),im=$("prod-foto");if(!v)return;v.pause();
     if(g.tipo==="video"){im.hidden=true;v.hidden=false;if(v.getAttribute("src")!==g.url)v.src=g.url;if(play)v.play().catch(function(){})}
     else{v.hidden=true;v.removeAttribute("src");v.load();im.hidden=false;im.src=g.url}}
+  /* ---- videos tipo shorts: tira en la tienda y visor a pantalla completa ---- */
+  var SHORTS=[],ignorarPop=false,trasCerrar=null,reelsAbierto=false,reelsMudo=false,reelsObs=null,tiraObs=null;
+  function pintarShorts(){var vistos={},L=[],s=$("shorts");if(!s)return;
+    ITEMS.slice().sort(function(a,b){return (a.t==="g"?0:1)-(b.t==="g"?0:1)}).forEach(function(i){(i.gal||[]).forEach(function(g){if(g.tipo==="video"&&!vistos[g.url]){vistos[g.url]=1;L.push({url:g.url,id:i.id})}})});
+    SHORTS=L;s.hidden=!L.length;
+    $("shorts-fila").innerHTML=L.map(function(v,k){return '<button type="button" class="short" data-short="'+k+'" aria-label="Ver video de '+esc(POR_ID[v.id].n)+'"><video src="'+esc(v.url)+'#t=4" muted playsinline loop preload="metadata"></video><b aria-hidden="true">▶</b><span>'+esc(POR_ID[v.id].n)+'</span></button>'}).join("");
+    if(tiraObs)tiraObs.disconnect();
+    if("IntersectionObserver" in window){tiraObs=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target.querySelector("video");if(e.isIntersecting&&!reelsAbierto)v.play().catch(function(){});else v.pause()})},{threshold:.6});
+      [].forEach.call($("shorts-fila").children,function(c){tiraObs.observe(c)})}
+    /* en la tira se muestra solo la parte del sándwich (los videos editados traen presentación y cierre) */
+    [].forEach.call($("shorts-fila").querySelectorAll("video"),function(v){v.addEventListener("timeupdate",function(){if(v.duration>11&&(v.currentTime<3.2||v.currentTime>9.6))v.currentTime=3.4})})}
+  function abrirReels(k){var r=$("reels");if(!r||!SHORTS.length)return;
+    $("reels-lista").innerHTML=SHORTS.map(function(v){var i=POR_ID[v.id];return '<section class="reel"><video src="'+esc(v.url)+'" loop playsinline preload="auto"></video>'+
+      '<div class="reel-info"><b>'+esc(i.n)+'</b><span>'+plata(i.p)+'</span><div class="reel-bts"><button type="button" data-rsumar="'+i.id+'">＋ Sumar al pedido</button><button type="button" data-rver="'+i.id+'">Ver producto</button></div></div></section>'}).join("");
+    r.hidden=false;reelsAbierto=true;document.documentElement.style.overflow="hidden";
+    [].forEach.call(document.querySelectorAll("#shorts-fila video,#prod-video"),function(v){v.pause()});
+    try{history.pushState({reels:1},"")}catch(e){}
+    var lista=$("reels-lista"),sec=lista.children;lista.scrollTop=sec[k].offsetTop;
+    if(reelsObs)reelsObs.disconnect();
+    reelsObs=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target.querySelector("video");if(e.isIntersecting){v.muted=reelsMudo;v.currentTime=0;v.play().catch(function(){v.muted=true;reelsMudo=true;pintarSon();v.play().catch(function(){})})}else v.pause()})},{root:lista,threshold:.6});
+    [].forEach.call(sec,function(c){reelsObs.observe(c)});pintarSon()}
+  function pintarSon(){if($("reels-son"))$("reels-son").textContent=reelsMudo?"🔇":"🔊"}
+  function cerrarReels(desdeHist,luego){var r=$("reels");if(!r||!reelsAbierto)return;reelsAbierto=false;
+    if(reelsObs)reelsObs.disconnect();[].forEach.call(r.querySelectorAll("video"),function(v){v.pause()});$("reels-lista").innerHTML="";
+    r.hidden=true;document.documentElement.style.overflow="";pintarShorts();
+    if(!desdeHist){ignorarPop=true;trasCerrar=luego||null;try{history.back()}catch(e){ignorarPop=false;if(luego)luego()}}else if(luego)luego()}
+  (function(){var r=$("reels");if(!r)return;document.body.appendChild(r);
+    r.addEventListener("click",function(e){var t;
+      if(e.target.closest("#reels-x")){cerrarReels();return}
+      if(e.target.closest("#reels-son")){reelsMudo=!reelsMudo;[].forEach.call(r.querySelectorAll("video"),function(v){v.muted=reelsMudo});pintarSon();return}
+      if(t=e.target.closest("[data-rsumar]")){var id=t.dataset.rsumar;q[id]=Math.min(96,cant(id)+1);ultimo=id;try{if(navigator.vibrate)navigator.vibrate(8)}catch(x){} refrescar();
+        t.textContent="✓ Sumado ("+cant(id)+")";t.classList.add("ok");setTimeout(function(){t.textContent="＋ Sumar otro";t.classList.remove("ok")},1400);return}
+      if(t=e.target.closest("[data-rver]")){var idv=t.dataset.rver;cerrarReels(false,function(){abrirProducto(idv)});return}
+      if(e.target.tagName==="VIDEO"){var v=e.target;if(v.paused)v.play().catch(function(){});else v.pause()}});
+    document.addEventListener("keydown",function(e){if(reelsAbierto&&e.key==="Escape")cerrarReels()})})();
+  if($("shorts-fila"))$("shorts-fila").addEventListener("click",function(e){var b=e.target.closest("[data-short]");if(b)abrirReels(+b.dataset.short)});
+
   function abrirProducto(id){var i=POR_ID[id],b=brutoDe(i);prodId=id;
     var gal=i.gal&&i.gal.length?i.gal:[{url:foto(i),tipo:"foto"}];if(gal[0].tipo==="video")gal=[{url:foto(i),tipo:"foto"}].concat(gal);
     $("prod-foto").alt=i.n;mostrarMedia(gal[0]);
     $("prod-mini").hidden=gal.length<2;$("prod-mini").innerHTML=gal.length<2?"":gal.map(function(g,k){return '<button type="button" data-media="'+k+'"'+(k?"":' class="on"')+' aria-label="'+(g.tipo==="video"?"Ver video":"Ver foto "+(k+1))+'">'+(g.tipo==="video"?'<video src="'+g.url+'#t=0.5" muted playsinline preload="metadata"></video><b>▶</b>':'<img src="'+g.url+'" alt="" loading="lazy">')+'</button>'}).join("");
-    $("prod-mini").onclick=function(e){var bt=e.target.closest("[data-media]");if(!bt)return;[].forEach.call(this.children,function(c){c.classList.toggle("on",c===bt)});mostrarMedia(gal[+bt.dataset.media],true)};
+    $("prod-mini").onclick=function(e){var bt=e.target.closest("[data-media]");if(!bt)return;var g=gal[+bt.dataset.media];
+      if(g.tipo==="video"){var k=-1;SHORTS.forEach(function(v,j){if(v.url===g.url)k=j});if(k>=0){abrirReels(k);return}}
+      [].forEach.call(this.children,function(c){c.classList.toggle("on",c===bt)});mostrarMedia(g,true)};
     $("prod-sello").hidden=!(i.e||i.tag);$("prod-sello").textContent=i.e?SELLO[i.e]:(i.tag||"");
     $("prod-nombre").textContent=i.n;
     $("prod-precio").innerHTML=(b>i.p?"<s>"+plata(b)+"</s>":i.promo?"<s>"+plata(i.lista)+"</s>":"")+plata(i.p)+(b>i.p?' <em>Ahorrás '+plata(b-i.p)+'</em>':i.promo?' <em>Ahorrás '+plata(i.lista-i.p)+'</em>':'');
@@ -1106,7 +1156,7 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
     else if(v==="menu"&&volverY){window.scrollTo(0,volverY);volverY=0}
     else{var t=document.querySelector(".tienda"); if(t.scrollIntoView) t.scrollIntoView({block:"start"})}}
   try{history.scrollRestoration="manual"}catch(e){}
-  window.addEventListener("popstate",function(){if(vista!=="menu")ver("menu",true)});
+  window.addEventListener("popstate",function(){if(ignorarPop){ignorarPop=false;var f=trasCerrar;trasCerrar=null;if(f)f();return}if(reelsAbierto){cerrarReels(true);return}if(vista!=="menu")ver("menu",true)});
 
   /* ---- la base ---- */
   function pedir(camino,cuerpo){
@@ -1136,7 +1186,7 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
       if(typeof a.whatsapp==="string")WHATSAPP=a.whatsapp.replace(/\D/g,"");
       ["alias","cbu","titular","banco"].forEach(function(k){if(typeof a["pago_"+k]==="string")PAGO[k]=a["pago_"+k]});
       cargando=false;conectada=ponerDias(r[1]);
-      pintarDias();pintarCatalogo();pintarTextos();refrescar();
+      pintarDias();pintarCatalogo();pintarShorts();pintarTextos();refrescar();
     }).catch(function(){cargando=false;conectada=false;pintarDias();refrescar()})}
     /* comprobante de transferencia: se sube a una carpeta con la clave del pedido y queda anotado */
   function subirComprobante(clave,archivo,aviso,listo){
@@ -1190,7 +1240,7 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
   var GRANDE=window.matchMedia?window.matchMedia("(min-width:1000px)"):null;
   function ubicarBarra(){var b=$("barra"),donde=GRANDE&&GRANDE.matches?$("caja"):$("vista-menu");if(b.parentNode!==donde)donde.appendChild(b)}
   ubicarBarra();if(GRANDE){if(GRANDE.addEventListener)GRANDE.addEventListener("change",ubicarBarra);else if(GRANDE.addListener)GRANDE.addListener(ubicarBarra)}
-  pintarDias(); pintarCatalogo(); pintarTextos(); pintarUltimo(); refrescar();
+  pintarDias(); pintarCatalogo();pintarShorts(); pintarTextos(); pintarUltimo(); refrescar();
   setInterval(reloj,1000);
   cargar();
 
@@ -1295,6 +1345,7 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
         $("error").hidden=false;$("error").textContent=e.dicho?e.message:"No pudimos guardar tu pedido. Revisá tu conexión y probá de nuevo.";
         if(e.dicho)cargarDias().catch(function(){})})});
 })();
+
 </script>
 </body>
 </html>
