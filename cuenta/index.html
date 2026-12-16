@@ -427,7 +427,7 @@ details .dos{margin-top:8px}
   /* lo que usan las pantallas de gestión (diseno/panel-gestion.html) */
   /* sube una foto de producto al lugar público 'fotos' y devuelve su dirección */
   function subirFoto(nombre,blob){return (S.v-Date.now()<60000?renovar():Promise.resolve()).then(function(){
-      return fetch(BASE.url+"/storage/v1/object/fotos/"+nombre,{method:"POST",headers:{apikey:BASE.clave,Authorization:"Bearer "+S.a,"Content-Type":blob.type||"image/jpeg","x-upsert":"true","Cache-Control":"31536000"},body:blob})})
+      return fetch(BASE.url+"/storage/v1/object/fotos/"+nombre,{method:"POST",headers:{apikey:BASE.clave,Authorization:"Bearer "+S.a,"Content-Type":blob.type||"image/jpeg","Cache-Control":"31536000"},body:blob})})
     .then(function(r){if(!r.ok)throw new Error("No se pudo subir la foto ("+r.status+")");return BASE.url+"/storage/v1/object/public/fotos/"+nombre})}
   window.MIGA={$:$,esc:esc,plata:plata,hoy:hoy,masDias:masDias,fechaCorta:fechaCorta,llamar:llamar,produccion:produccion,subirFoto:subirFoto,vistas:{},
     datos:function(){return {pedidos:pedidos,contenido:contenido,productos:productos,dias:dias}},pintar:function(){pintar()},traer:function(){return traer()}};
