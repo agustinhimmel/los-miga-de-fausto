@@ -462,7 +462,7 @@ details .dos{margin-top:8px}
   function mostrarQuien(){var q=$("quien");q.hidden=!(S&&S.m);q.textContent="👤 "+(S&&S.m||"");q.title="Entraste con "+(S&&S.m||"");
     (S.v-Date.now()<60000?renovar():Promise.resolve()).then(function(){return fetch(BASE.url+"/auth/v1/user",{headers:{apikey:BASE.clave,Authorization:"Bearer "+S.a}})})
       .then(function(r){return r.ok?r.json():null}).then(function(u){if(u&&u.user)u=u.user;if(!u||!u.email)return;var md=u.user_metadata||{},n=[md.nombre,md.apellido].filter(Boolean).join(" ").trim();
-        QUIEN={nombre:md.nombre||"",mail:u.email||""};q.hidden=false;q.textContent="👤 "+(n||u.email);q.title="Entraste con "+u.email;
+        QUIEN={nombre:md.nombre||"",mail:u.email||""};q.hidden=false;q.innerHTML='<img src="'+esc(typeof md.foto==="string"&&/^https:/.test(md.foto)?md.foto:"../img/fausto.png")+'" alt="" style="width:18px;height:18px;border-radius:50%;object-fit:cover;vertical-align:-4px;margin-right:5px">'+esc(n||u.email);q.title="Entraste con "+u.email;
         var h=document.querySelector("#v-extra h2, #v-inicio h2");if(h&&/^Hola/.test(h.textContent)&&QUIEN.nombre)h.textContent="Hola, "+QUIEN.nombre+" 👋"}).catch(function(){})}
   function afuera(){guardar(null);$("quien").hidden=true;listo=false;if(reloj!==null){navigator.geolocation.clearWatch(reloj);reloj=null}
     $("entrada").hidden=false;$("adentro").hidden=true;$("nav").hidden=true;$("salir").hidden=true;$("espera-mail").hidden=true;$("titulo").textContent="Los Miga de Fausto"}

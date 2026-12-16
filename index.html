@@ -53,7 +53,12 @@ button{cursor:pointer}
 
 /* arriba */
 .arriba{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px 0}
-.cuenta-btn{border:1.5px solid var(--linea);background:var(--pan);border-radius:999px;padding:7px 13px;font-size:13px;font-weight:700;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.carro-arriba{position:relative;flex:none;width:40px;height:40px;border-radius:999px;border:1.5px solid var(--linea);background:var(--pan);color:var(--tinta);display:grid;place-items:center;cursor:pointer;padding:0}.carro-arriba svg{width:21px;height:21px}
+.carro-arriba b{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--rojo);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;line-height:1}
+.carro-arriba.lleno{border-color:var(--rojo)}
+.avatar{width:24px;height:24px;border-radius:50%;object-fit:cover;flex:none;margin:-3px 0 -3px -6px;background:var(--miga)}.cuenta-btn span{overflow:hidden;text-overflow:ellipsis}
+.avatar-grande{width:84px;height:84px;border-radius:50%;object-fit:cover;background:var(--miga);border:3px solid var(--rojo)}.perfil-cab{display:flex;align-items:center;gap:14px}.perfil-cab label{font-size:13px;font-weight:700;color:var(--rojo);cursor:pointer;text-decoration:underline}
+.cuenta-btn{margin-left:auto;display:inline-flex;align-items:center;gap:7px;max-width:55vw;border:1.5px solid var(--linea);background:var(--pan);border-radius:999px;padding:7px 13px;font-size:13px;font-weight:700;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .cuenta-btn b{color:var(--rojo)}
 .tema{position:relative;flex:none;width:68px;height:36px;border-radius:999px;border:1.5px solid var(--linea);background:var(--pan);padding:0 10px;display:flex;align-items:center;justify-content:space-between;color:var(--tinta2)}
 .tema svg{width:16px;height:16px;position:relative;z-index:1;transition:color .3s,transform .5s}
@@ -579,6 +584,7 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
           <svg class="luna" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
           <span class="perilla"></span>
         </button>
+        <button type="button" class="carro-arriba" id="carro-arriba" aria-label="Ver tu pedido"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.7a1.5 1.5 0 0 0 1.5-1.1L21 8H6.2"/><circle cx="9.5" cy="20" r="1.4"/><circle cx="17.5" cy="20" r="1.4"/></svg><b id="carro-n" hidden>0</b></button>
       </div>
 
       <p class="bienvenida" id="bienvenida" hidden></p>
@@ -724,7 +730,7 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
       <button class="volver" type="button" data-ver="menu">← Volver a la tienda</button>
       <p id="registro" class="chica" hidden><a href="cuenta/">Entrá o creá tu cuenta</a>.</p>
       <div id="socio" hidden style="display:grid;gap:16px">
-        <h2 id="socio-hola"></h2>
+        <div class="perfil-cab"><img class="avatar-grande" id="socio-foto" src="img/fausto.png" alt="Tu foto"><div><h2 id="socio-hola" style="margin:0"></h2><label>Cambiar foto<input type="file" accept="image/*" id="socio-foto-in" hidden></label><p class="chica" id="socio-foto-msj" hidden style="margin:4px 0 0"></p></div></div>
         <p class="chica" id="socio-mail"></p>
         <p class="chica">Con la sesión iniciada, tu nombre y tu celular se completan solos en cada pedido.</p>
         <a class="secundario" id="ir-panel" href="panel/" hidden style="display:block;text-align:center;text-decoration:none;color:inherit">Ir al panel del negocio</a>
@@ -988,7 +994,7 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
     $("caja-msj").innerHTML+=bmsj;
   }
 
-  function refrescar(){if(COD&&$("cod-msj"))msjCodigo();
+  function refrescar(){var cn=$("carro-n");if(cn){var tu=0;ITEMS.forEach(function(i){tu+=cant(i.id)});cn.hidden=!tu;cn.textContent=tu;$("carro-arriba").classList.toggle("lleno",tu>0)}if(COD&&$("cod-msj"))msjCodigo();
     var x=cuenta();
     document.querySelectorAll("[data-pasos]").forEach(function(o){var id=o.dataset.pasos,c=cant(id);
       o.innerHTML=pasos(id,o.classList.contains("grande"));o.classList.toggle("cero",c===0)});
@@ -1082,7 +1088,8 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
     return l.join("\n")}
 
   /* ---- cuenta ---- */
-  function pintarClub(x){$("abrir-cuenta").innerHTML=socio?"Mi cuenta":"Entrar o registrarme"}
+  function pintarClub(x){$("abrir-cuenta").innerHTML=socio?'<img class="avatar" src="'+esc(socio.foto||"img/fausto.png")+'" alt=""><span>Hola, '+esc(socio.nombre)+'</span>':"Entrar o registrarme";
+    if($("socio-foto"))$("socio-foto").src=socio&&socio.foto||"img/fausto.png"}
   function pintarCuenta(){
     $("registro").hidden=!!socio; $("socio").hidden=!socio; if(!socio)return;
     $("socio-hola").textContent="Hola, "+socio.nombre;
@@ -1227,6 +1234,7 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
       if(pct>0){COD={codigo:c,pct:+pct};msjCodigo()}else{COD=null;m.hidden=false;m.className="chica mal";m.textContent="Ese código no existe o ya venció."}
       pintarResumen(false);refrescar()},function(){b.disabled=false;m.hidden=false;m.className="chica mal";m.textContent="No pudimos revisar el código. Probá de nuevo."})});
   $("codigo").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();$("cod-aplicar").click()}});
+  $("carro-arriba").addEventListener("click",function(){var t=0;ITEMS.forEach(function(i){t+=cant(i.id)});if(t){ver("pedido");pintarCarro();pintarResumen(true)}else irAPestana("combos")});
   $("ir-pedido").addEventListener("click",function(){ver("pedido");pintarCarro();pintarResumen(true)});
   function abrirCuenta(){if(BASE&&!socio){location.href="cuenta/";return}pintarCuenta();ver("cuenta")}
   /* ---- la cuenta de verdad: la misma sesión que se inicia en /cuenta/ ---- */
@@ -1241,11 +1249,20 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
     sesionViva().then(function(s){if(!s){socio=null;pintarCuenta();refrescar();return}
       var h={apikey:BASE.clave,Authorization:"Bearer "+s.a,"Content-Type":"application/json"};
       return fetch(BASE.url+"/auth/v1/user",{headers:h}).then(function(r){return r.ok?r.json():null}).then(function(u){if(!u)return;
-        var d=u.user_metadata||{};socio={nombre:String(d.nombre||"").slice(0,40)||"vos",apellido:String(d.apellido||"").slice(0,40),mail:String(u.email||""),cel:String(d.celular||"").slice(0,30),real:true};
+        var d=u.user_metadata||{};socio={nombre:String(d.nombre||"").slice(0,40)||"vos",apellido:String(d.apellido||"").slice(0,40),mail:String(u.email||""),cel:String(d.celular||"").slice(0,30),real:true,id:u.id,foto:typeof d.foto==="string"&&/^https:/.test(d.foto)?d.foto:""};pintarClub();
         pintarCuenta();refrescar();
         if(llega){$("bienvenida").hidden=false;$("bienvenida").textContent="¡Listo, "+socio.nombre+"! Tu cuenta ya está activa. Armá tu pedido cuando quieras."}
         fetch(BASE.url+"/rest/v1/rpc/es_dueno",{method:"POST",headers:h,body:"{}"}).then(function(r){return r.ok?r.json():false}).then(function(ok){$("ir-panel").hidden=!ok}).catch(function(){})})}).catch(function(){})}
   cargarSocio();
+  /* foto de perfil: se achica y se sube a perfiles/<id>/, y queda en los datos de la cuenta */
+  $("socio-foto-in").addEventListener("change",function(){var f=this.files&&this.files[0],m=$("socio-foto-msj");if(!f||!socio||!socio.id||!BASE)return;m.hidden=false;m.textContent="Subiendo tu foto…";
+    new Promise(function(ok,mal){var u=URL.createObjectURL(f),im=new Image();im.onload=function(){var l=Math.min(im.width,im.height),c=document.createElement("canvas");c.width=c.height=Math.min(400,l);
+      c.getContext("2d").drawImage(im,(im.width-l)/2,(im.height-l)/2,l,l,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(function(b){b?ok(b):mal()},"image/jpeg",.88)};im.onerror=mal;im.src=u})
+    .then(function(b){return sesionViva().then(function(s){if(!s)throw 0;var ruta=socio.id+"/foto-"+Date.now()+".jpg";
+      return fetch(BASE.url+"/storage/v1/object/perfiles/"+ruta,{method:"POST",headers:{apikey:BASE.clave,Authorization:"Bearer "+s.a,"Content-Type":"image/jpeg"},body:b}).then(function(r){if(!r.ok)throw 0;
+        var url=BASE.url+"/storage/v1/object/public/perfiles/"+ruta;
+        return fetch(BASE.url+"/auth/v1/user",{method:"PUT",headers:{apikey:BASE.clave,Authorization:"Bearer "+s.a,"Content-Type":"application/json"},body:JSON.stringify({data:{foto:url}})}).then(function(r2){if(!r2.ok)throw 0;return url})})})})
+    .then(function(url){socio.foto=url;pintarClub();m.textContent="✓ Listo, ya tenés tu foto."},function(){m.textContent="No se pudo subir la foto. Probá con otra."})});
   $("abrir-cuenta").addEventListener("click",abrirCuenta);
   $("salir").addEventListener("click",function(){
     if(BASE&&SES){try{fetch(BASE.url+"/auth/v1/logout",{method:"POST",headers:{apikey:BASE.clave,Authorization:"Bearer "+SES.a}}).catch(function(){})}catch(x){}
