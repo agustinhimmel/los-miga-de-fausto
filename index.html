@@ -177,7 +177,11 @@ button{cursor:pointer}
 .sello.esp{background:#2b1416;color:#f2c230}
 
 /* pedido: caja arriba, pestañas abajo */
-.pegado{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--papel);margin:0 -16px;padding:8px 16px 0;border-bottom:1px solid var(--linea)}
+.pegado{background:var(--papel);margin:0 -16px;padding:8px 16px 0;border-bottom:1px solid var(--linea)}
+.mini-fijo{position:sticky;top:0;z-index:7;height:0}
+#mini-pedido{position:absolute;top:0;left:-16px;right:-16px;display:flex;justify-content:space-between;align-items:center;gap:12px;border:0;border-bottom:1px solid var(--linea);background:var(--papel);color:var(--tinta);font:inherit;font-size:14px;font-weight:700;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;box-shadow:0 6px 14px -10px rgba(0,0,0,.5);opacity:0;visibility:hidden;transform:translateY(-100%);transition:transform .2s,opacity .2s,visibility .2s}
+#mini-pedido.ver{opacity:1;visibility:visible;transform:none}#mini-pedido[hidden]{display:none}#mini-pedido b{color:var(--rojo);font-variant-numeric:tabular-nums}
+#sec-pedido .tabs{scroll-margin-top:52px}
 .caja{position:static;background:var(--pan);color:var(--tinta);border:1px solid var(--linea);border-radius:16px;box-shadow:none;padding:10px 12px}
 .caja-cab span{color:var(--rojo)}
 .caja-barra{background:var(--linea);height:6px;margin-top:18px}
@@ -483,6 +487,7 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
   #sec-pedido{display:grid;grid-template-columns:minmax(0,1fr) 420px;grid-template-rows:auto auto auto 1fr;column-gap:48px;align-items:start}
   #sec-pedido > h2{grid-column:1/-1}
   #sec-pedido > .pegado{display:contents}
+  .mini-fijo{display:none}
   #sec-pedido .shorts{grid-column:1;grid-row:2;margin:8px 0 24px}
   #sec-pedido .tabs{grid-column:1;grid-row:3;position:sticky;top:0;z-index:4;background:var(--pan);padding:10px 0 0;gap:38px;border-bottom:1px solid var(--linea)}
   #sec-pedido .tabs button{font-size:20px;padding:10px 0 14px}
@@ -623,6 +628,7 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
       </section>
 
       <section class="paso" id="sec-pedido">
+        <div class="mini-fijo"><button type="button" id="mini-pedido" hidden aria-label="Ver tu pedido"><span id="mini-cant"></span><b id="mini-total"></b></button></div>
         <h2><span class="num">2</span>Armá tu pedido</h2>
         <div class="pegado">
           <div class="caja" id="caja">
@@ -972,7 +978,7 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
   function textoEscala(){var l=ESCALA.filter(function(e){return e.pct>0}).sort(function(a,b){return a.desde-b.desde});
     if(!l.length)return "";return "Descuento en sueltos: "+l.map(function(e){return e.pct+"% llevando "+e.desde+" o más"}).join(" y ")+"."}
   /* lleva a una pestaña de productos y la muestra */
-  function irAPestana(t){var b=document.querySelector('[data-tab="'+t+'"]');if(b)b.click();var sp=$("sec-pedido");if(sp&&sp.scrollIntoView)sp.scrollIntoView({block:"start"})}
+  function irAPestana(t){var b=document.querySelector('[data-tab="'+t+'"]');if(b)b.click();var sp=window.innerWidth<1000?document.querySelector("#sec-pedido .tabs"):$("sec-pedido");if(sp&&sp.scrollIntoView)sp.scrollIntoView({block:"start"})}
   function pintarTextos(){var e=textoEscala();document.querySelectorAll("[data-escala]").forEach(function(o){o.textContent=e;o.hidden=!e});
     document.querySelectorAll("[data-beb]").forEach(function(o){o.hidden=!BEB_PCT;o.textContent="🥤 Si tu pedido lleva un combo, todas las bebidas van con "+BEB_PCT+"% menos."});
     var pb=$("promo-beb");if(pb){pb.hidden=!BEB_PCT||!ITEMS.some(conCombo);$("promo-beb-pct").textContent=BEB_PCT+"%"}
@@ -1017,7 +1023,7 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
     document.querySelectorAll("[data-card]").forEach(function(o){o.classList.toggle("con",cant(o.dataset.card)>0)});
     pintarCaja(x);
     var d=dia(),lugar=estado(d).q,pasa=x.sandwiches>lugar,poco=x.sandwiches<MINIMO;
-    $("barra").hidden=!x.hay;
+    $("barra").hidden=!x.hay;$("mini-pedido").hidden=!x.hay;$("mini-cant").textContent="Tu pedido"+(x.sandwiches?" · "+x.sandwiches+(x.sandwiches===1?" sándwich":" sándwiches"):"");$("mini-total").textContent=plata(x.total);
     $("barra-cant").textContent=x.sandwiches?"Pedir "+x.sandwiches+(x.sandwiches===1?" sándwich":" sándwiches"):"Hacer el pedido";
     $("barra-total").textContent=plata(x.total);
     $("barra-nota").textContent=pasa?"Para el "+d.c+" quedan "+lugar+" lugares. Sacá "+(x.sandwiches-lugar)+" o cambiá el día.":
@@ -1155,11 +1161,13 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
     /* cada pantalla queda en el historial: el "atrás" del celular vuelve a la tienda en vez de salir del sitio */
     if(!desdeHist&&v==="menu"&&antes!=="menu"&&history.state&&history.state.miga){history.back();return}
     if(!desdeHist&&v!=="menu"){try{if(antes==="menu")history.pushState({miga:v},"");else history.replaceState({miga:v},"")}catch(e){}}
+    if(antes==="menu"&&v!=="menu")volverY=window.scrollY||0;if(v==="listo")volverY=0; /* al volver, seguís donde estabas */
     vista=v;["menu","producto","pedido","listo","cuenta"].forEach(function(k){$("vista-"+k).hidden=(k!==v)});
     if(v==="menu"&&irCombos){irCombos=false;volverY=0;irAPestana("combos")}
     else if(v==="menu"&&irDias){irDias=false;volverY=0;var sd=$("dias").closest(".paso");if(sd&&sd.scrollIntoView)sd.scrollIntoView({block:"start"})}
     else if(v==="menu"&&volverY){window.scrollTo(0,volverY);volverY=0}
-    else{var t=document.querySelector(".tienda"); if(t.scrollIntoView) t.scrollIntoView({block:"start"})}}
+    else{var t=document.querySelector(".tienda"); if(t.scrollIntoView) t.scrollIntoView({block:"start"})}
+    miniFijo()}
   try{history.scrollRestoration="manual"}catch(e){}
   window.addEventListener("popstate",function(){if(ignorarPop){ignorarPop=false;var f=trasCerrar;trasCerrar=null;if(f)f();return}if(reelsAbierto){cerrarReels(true);return}if(vista!=="menu")ver("menu",true)});
 
@@ -1277,7 +1285,12 @@ button,.dia,.ficha .sumar,.combo .abre{cursor:pointer}
   document.querySelectorAll("[data-tab]").forEach(function(b){b.addEventListener("click",function(){
     document.querySelectorAll("[data-tab]").forEach(function(o){var si=o===b;o.setAttribute("aria-selected",si);$("panel-"+o.dataset.tab).hidden=!si});
     var fila=b.parentNode;fila.scrollLeft=b.offsetLeft-(fila.clientWidth-b.offsetWidth)/2;
-    var arriba=$("sec-pedido").getBoundingClientRect().top+(window.scrollY||0);if((window.scrollY||0)>arriba)window.scrollTo(0,arriba)})});
+    /* en la compu las pestañas quedan fijas: al cambiar, la lista nueva arranca desde arriba */
+    var falta=$("panel-"+b.dataset.tab).getBoundingClientRect().top-b.parentNode.getBoundingClientRect().bottom;if(falta<0)window.scrollBy(0,falta)})});
+  /* celular: lo único fijo arriba es un renglón con el pedido, y solo cuando la caja ya no se ve */
+  function miniFijo(){var r=$("caja").getBoundingClientRect();$("mini-pedido").classList.toggle("ver",r.height>0&&r.bottom<0)}
+  window.addEventListener("scroll",miniFijo,{passive:true});window.addEventListener("resize",miniFijo);
+  $("mini-pedido").addEventListener("click",function(){$("carro-arriba").click()});
   /* código de descuento */
   function msjCodigo(){var m=$("cod-msj"),x=cuenta();if(!COD){m.hidden=true;return}m.hidden=false;
     if(x.cod&&x.cod.aplicado){m.className="chica ok";m.textContent="✓ Código "+COD.codigo+" aplicado: "+COD.pct+"% de descuento."}
