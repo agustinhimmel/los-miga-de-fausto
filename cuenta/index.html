@@ -336,7 +336,7 @@ details .dos{margin-top:8px}
         '<div class="medidor"><i style="width:'+(cupo?Math.min(100,Math.round(100*s/cupo)):0)+'%"></i></div>'+
         '<p class="chica" style="margin-bottom:10px">'+s+" sándwiches"+(cupo?" de "+cupo+" que podés hacer":"")+'</p>'+
         '<table><tr><th>Para producir</th><th>Sándwiches</th><th>Armadas</th></tr>';
-      pr.gustos.forEach(function(g){h+="<tr><td>"+esc(g.n)+"</td><td>"+g.c+"</td><td>"+Math.ceil(g.c/6)+"</td></tr>"});
+      pr.gustos.forEach(function(g){h+="<tr><td>"+esc(g.n)+"</td><td>"+g.c+"</td><td>"+(g.c/6).toLocaleString("es-AR",{maximumFractionDigits:1})+"</td></tr>"});
       h+="</table>";
       if(pr.extras.length){h+='<table style="margin-top:10px"><tr><th>Además hay que tener</th><th>Cantidad</th></tr>';
         pr.extras.forEach(function(g){h+="<tr><td>"+esc(g.n)+"</td><td>"+g.c+"</td></tr>"});h+="</table>"}
@@ -921,17 +921,17 @@ details .dos{margin-top:8px}
     h+='<div class="g-titulo" style="margin-top:22px"><h2>Próximas entregas</h2></div>';
     if(!fechas.length)h+='<div class="tarjeta"><p class="chica">No hay pedidos para los próximos días.</p></div>';
     var todos=[];fechas.forEach(function(f){todos=todos.concat(prox[f])});
-    if(todos.length){var pr=M.produccion(todos),nec={};pr.gustos.forEach(function(g){var p=M.datos().productos[g.id],n=necesita(p||{}),arm=Math.ceil(g.c/((p||{}).rinde||6));Object.keys(n).forEach(function(k){nec[k]=(nec[k]||0)+n[k]*arm})});
+    if(todos.length){var pr=M.produccion(todos),nec={};pr.gustos.forEach(function(g){var p=M.datos().productos[g.id],n=necesita(p||{}),arm=g.c/((p||{}).rinde||6);/* sin redondear por gusto: 3 sándwiches son media armada */Object.keys(n).forEach(function(k){nec[k]=(nec[k]||0)+n[k]*arm})});
       var falta=Object.keys(nec).map(function(k){return {i:porId[k],q:nec[k],f:nec[k]-Math.max(0,+porId[k].stock)}}).filter(function(x){return x.f>0}).sort(function(a,b){return a.i.nombre.localeCompare(b.i.nombre)});
       var hayStock=ins.some(function(i){return +i.stock>0});
       h+='<div class="g-grid dos"><div class="tarjeta ancho"><h2>Lista de compras para todo lo pedido</h2>'+(!Object.keys(nec).length?'<p class="chica">Cargá las recetas para ver qué hace falta comprar.</p>':
         !hayStock?'<p class="chica" style="margin-bottom:10px">Todavía no cargaste stock, así que te muestro todo lo que hace falta. Cuando anotes tus compras en Stock, acá queda solo lo que te falta.</p>':"")+
         (falta.length?'<div class="rueda"><table class="tabla"><tr><th>Insumo</th><th class="num">Hace falta</th><th class="num">Tenés</th><th class="num">Comprar</th></tr>'+falta.map(function(x){
-          return '<tr><td>'+esc(x.i.nombre)+'</td><td class="num">'+cant(x.q,x.i.unidad)+'</td><td class="num">'+cant(Math.max(0,x.i.stock),x.i.unidad)+'</td><td class="num"><b>'+cant(x.i.unidad==="un"?Math.ceil(x.f-1e-9):x.f,x.i.unidad)+'</b></td></tr>'}).join("")+'</table></div>':
+          return '<tr><td>'+esc(x.i.nombre)+'</td><td class="num">'+cant(x.i.unidad==="un"?Math.ceil(x.q-1e-9):x.q,x.i.unidad)+'</td><td class="num">'+cant(Math.max(0,x.i.stock),x.i.unidad)+'</td><td class="num"><b>'+cant(x.i.unidad==="un"?Math.ceil(x.f-1e-9):x.f,x.i.unidad)+'</b></td></tr>'}).join("")+'</table></div>':
           Object.keys(nec).length?'<p class="chica">Con el stock que tenés alcanza para todo lo pedido. 🎉</p>':"")+'</div>'}
     fechas.forEach(function(f){var l=prox[f],s=0,t=0;l.forEach(function(p){s+=p.sandwiches;t+=p.total});var pr2=M.produccion(l);
       h+='<div class="tarjeta"><div class="dia-cab"><h2>'+(f===H?"Hoy · ":"")+M.fechaCorta(f)+((dias[f]||{}).etiqueta?" · "+esc(dias[f].etiqueta):"")+'</h2><small>'+l.length+(l.length===1?" pedido":" pedidos")+" · "+s+" sándwiches · "+plata(t)+'</small></div>'+
-        '<table class="tabla" style="margin-top:10px"><tr><th>Para producir</th><th class="num">Sándwiches</th><th class="num">Armadas</th></tr>'+pr2.gustos.map(function(g){return "<tr><td>"+esc(g.n)+'</td><td class="num">'+g.c+'</td><td class="num">'+Math.ceil(g.c/6)+"</td></tr>"}).join("")+"</table>"+
+        '<table class="tabla" style="margin-top:10px"><tr><th>Para producir</th><th class="num">Sándwiches</th><th class="num">Armadas</th></tr>'+pr2.gustos.map(function(g){return "<tr><td>"+esc(g.n)+'</td><td class="num">'+g.c+'</td><td class="num">'+nro(g.c/6,1)+"</td></tr>"}).join("")+"</table>"+
         (pr2.extras.length?'<table class="tabla" style="margin-top:8px"><tr><th>Además hay que tener</th><th class="num">Cantidad</th></tr>'+pr2.extras.map(function(g){return "<tr><td>"+esc(g.n)+'</td><td class="num">'+g.c+"</td></tr>"}).join("")+"</table>":"")+
         '<button type="button" class="boton suave" style="margin-top:12px" data-dia="'+f+'">Ver los pedidos de este día</button></div>'});
     if(todos.length)h+='</div>';
@@ -1150,7 +1150,7 @@ details .dos{margin-top:8px}
     /* gustos */
     var lg=Object.keys(gus).map(function(k){return {id:k,n:(M.datos().productos[k]||{}).nombre||k,v:gus[k]}}).sort(function(a,b){return b.v-a.v}),totS=lg.reduce(function(a,b){return a+b.v},0),maxG=lg.length?lg[0].v:1;
     h+='<div class="tarjeta"><h2>Sándwiches por gusto</h2><div class="gustos">'+lg.map(function(x){return '<div class="gusto"><img src="'+foto(x.id)+'" alt="" loading="lazy"><div><b>'+esc(x.n)+'</b><span class="rk-b"><i style="--w:'+Math.max(2,100*x.v/maxG).toFixed(1)+'%"></i></span></div><span class="gusto-v">'+nro(x.v)+'</span></div>'}).join("")+'</div>'+
-      '<p class="g-nota">'+nro(totS)+' sándwiches = '+nro(Math.ceil(totS/6))+' armadas = '+nro(Math.ceil(totS/6)*3)+' planchas de pan. Cuenta también los de los combos.</p></div>';
+      '<p class="g-nota">'+nro(totS)+' sándwiches = '+nro(totS/6,1)+' armadas = '+nro(Math.ceil(totS/2))+' planchas de pan. Cuenta también los de los combos.</p></div>';
     /* cuándo: calor día x franja */
     var FR=["Mañana","Siesta","Tarde","Noche"],DI=[1,2,3,4,5,6,0],mat=DI.map(function(){return [0,0,0,0]});
     l.forEach(function(p){var hh=horaAR(p.creado),fr=hh>=6&&hh<13?0:hh>=13&&hh<16?1:hh>=16&&hh<20?2:3,di=DI.indexOf(new Date(diaAR(p.creado)+"T12:00:00").getDay());mat[di][fr]++});
