@@ -177,6 +177,7 @@ details .dos{margin-top:8px}
 .ped-fila .estado{grid-area:estado;justify-self:end}
 .ped-flecha{display:none}
 .ped-detalle{border-top:1px solid var(--linea)}
+.ingred{max-width:560px;margin:12px 0 4px;border:1px solid var(--linea);border-radius:12px;padding:10px 12px}.ingred summary{cursor:pointer;font-weight:700}.ingred .lista{margin:8px 0 4px}.ingred .chica{margin:4px 0 0}
 .ped-detalle .tarjeta{border:0;border-radius:0;margin:0;background:none}
 .ped-detalle .pedido-cab{display:none}
 @media (min-width:900px){
@@ -373,7 +374,10 @@ details .dos{margin-top:8px}
     p.pedido_renglones.slice().sort(function(x,y){return x.id-y.id}).forEach(function(r){h+="<li><span>"+r.cantidad+" × "+esc(r.nombre)+"</span><span>"+plata(r.cantidad*r.precio)+"</span></li>"});
     if(p.descuento)h+="<li><span>Descuento"+(p.codigo?" (código "+esc(p.codigo)+")":"")+"</span><span>−"+plata(p.descuento)+"</span></li>";
     if(p.entrega==="envio")h+="<li><span>"+(p.zona==="otra"?"Envío a otra zona: a coordinar con el cliente":"Envío a Vicente López")+"</span><span>"+(p.costo_envio?plata(p.costo_envio):"—")+"</span></li>";
-    h+='</ul><div class="total"><span>Total · '+p.sandwiches+' sándwiches</span><span>'+plata(p.total)+'</span></div><div class="acciones">';
+    h+='</ul><div class="total"><span>Total · '+p.sandwiches+' sándwiches</span><span>'+plata(p.total)+'</span></div>';
+    var ing=window.MIGA&&MIGA.ingredientes&&p.estado!=="cancelado"?MIGA.ingredientes(p):[];
+    if(ing.length)h+='<details class="ingred"><summary>🧾 Ingredientes que lleva este pedido</summary><ul class="lista">'+ing.map(function(x){return "<li><span>"+esc(x.n)+"</span><b>"+x.t+"</b></li>"}).join("")+'</ul><p class="chica">Aproximado, según las recetas cargadas en Productos.</p></details>';
+    h+='<div class="acciones">';
     var falta=p.estado==="en_preparacion"&&!p.produccion_ok;
     if(falta)h+='<button type="button" class="boton" data-prodped="1" data-id="'+p.id+'">🥪 Terminé la producción</button><p class="chica" style="margin:4px 0 0">Descuenta del stock todo lo que lleva este pedido.</p>';
     if(s)h+='<button type="button" class="boton'+(falta?" suave":"")+'" data-estado="'+s[0]+'" data-id="'+p.id+'">'+s[1]+'</button>';
@@ -850,6 +854,11 @@ details .dos{margin-top:8px}
   function crudo(id,q,acc,prof){var i=porId[id];if(!i||(prof||0)>4)return;
     if(i.es_preparacion)(formula[i.id]||[]).forEach(function(f){crudo(f.insumo_id,f.cantidad*q/(i.rendimiento||1),acc,(prof||0)+1)});else acc[id]=(acc[id]||0)+q}
   function necesita(p){var a={};(receta[p.id]||[]).forEach(function(x){crudo(x.insumo_id,+x.cantidad,a)});return a}
+  /* ingredientes de un pedido: lo que lleva cada gusto, por sándwich, sin redondear (para que Santi se organice) */
+  M.ingredientes=function(ped){var pr=M.produccion([ped]),nec={};pr.gustos.forEach(function(g){var p=M.datos().productos[g.id]||{},n=necesita(p),arm=g.c/(p.rinde||6);
+      Object.keys(n).forEach(function(k){nec[k]=(nec[k]||0)+n[k]*arm})});
+    return Object.keys(nec).filter(function(k){return porId[k]&&nec[k]>0}).map(function(k){var i=porId[k];return {n:i.nombre,t:cant(nec[k],i.unidad),pan:/pan de miga/i.test(i.nombre)}})
+      .sort(function(x,y){return (y.pan-x.pan)||x.n.localeCompare(y.n,"es")})};
   function alcanza(p){var n=necesita(p),min=Infinity,lim=null;Object.keys(n).forEach(function(k){var s=Math.max(0,+porId[k].stock)/n[k];if(s<min){min=s;lim=porId[k]}});
     return {armadas:isFinite(min)?Math.floor(min):0,limite:lim}}
   function promoVigente(p){if(!p||!p.promo_pct)return null;if(p.promo_hasta&&p.promo_hasta<M.hoy())return null;return Math.round(p.precio*(100-p.promo_pct)/100/100)*100}
