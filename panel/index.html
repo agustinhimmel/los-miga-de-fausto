@@ -422,7 +422,7 @@ details .dos{margin-top:8px}
     if(!l.length){$("lista-pedidos").innerHTML='<p class="vacio">'+(buscar?"No hay pedidos que coincidan con la búsqueda.":fEstado==="nuevo"?"No hay pedidos para confirmar. 🎉":fEstado==="activos"?"No hay nada pendiente. 🎉":"No hay pedidos acá.")+'</p>';return}
     /* agrupados por día de entrega */
     var h="",dia="";l.forEach(function(p){if(p.fecha_entrega!==dia){dia=p.fecha_entrega;var del=l.filter(function(x){return x.fecha_entrega===dia}),s2=0;del.forEach(function(x){s2+=x.sandwiches});
-      h+='<h3 class="ped-dia">'+(dia===H?"Hoy · ":dia===masDias(H,1)?"Mañana · ":"")+fechaCorta(dia)+((dias[dia]||{}).etiqueta&&dias[dia].etiqueta!=="SIMULADO"?" · "+esc(dias[dia].etiqueta):"")+'<small>'+del.length+(del.length===1?" pedido":" pedidos")+" · "+s2+' sándwiches</small></h3>'}
+      h+='<h3 class="ped-dia">'+(dia===H?"Hoy · ":dia===masDias(H,1)?"Mañana · ":"")+fechaCorta(dia)+((dias[dia]||{}).etiqueta&&dias[dia].etiqueta!=="SIMULADO"?" · "+esc(dias[dia].etiqueta):"")+'<small>'+del.length+(del.length===1?" pedido":" pedidos")+" · "+s2+' sándwiches</small></h3>'+(dia>=H&&window.MIGA&&MIGA.ingredientesDia?MIGA.pintarIngred(MIGA.ingredientesDia(dia),"Ingredientes de todo el día"):"")}
       h+=filaPedido(p)});
     $("lista-pedidos").innerHTML=h}
 
@@ -955,7 +955,7 @@ details .dos{margin-top:8px}
       h+='<div class="tarjeta"><div class="dia-cab"><h2>'+(f===H?"Hoy · ":"")+M.fechaCorta(f)+((dias[f]||{}).etiqueta?" · "+esc(dias[f].etiqueta):"")+'</h2><small>'+l.length+(l.length===1?" pedido":" pedidos")+" · "+s+" sándwiches · "+plata(t)+'</small></div>'+
         '<table class="tabla" style="margin-top:10px"><tr><th>Para producir</th><th class="num">Sándwiches</th><th class="num">Armadas</th></tr>'+pr2.gustos.map(function(g){return "<tr><td>"+esc(g.n)+'</td><td class="num">'+g.c+'</td><td class="num">'+nro(g.c/6,1)+"</td></tr>"}).join("")+"</table>"+
         (pr2.extras.length?'<table class="tabla" style="margin-top:8px"><tr><th>Además hay que tener</th><th class="num">Cantidad</th></tr>'+pr2.extras.map(function(g){return "<tr><td>"+esc(g.n)+'</td><td class="num">'+g.c+"</td></tr>"}).join("")+"</table>":"")+
-        M.pintarIngred(M.ingredientesDia(f),"Ingredientes de este día")+
+        M.pintarIngred(M.ingredientesDia(f),"Ingredientes de todo el día")+
         '<button type="button" class="boton suave" style="margin-top:12px" data-dia="'+f+'">Ver los pedidos de este día</button></div>'});
     if(todos.length)h+='</div>';
     el.innerHTML=h;var k=el.querySelector(".kpi.alerta");if(k){k.style.cursor="pointer";k.setAttribute("data-ir","pedidos")}};
